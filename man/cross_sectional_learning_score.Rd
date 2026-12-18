@@ -6,22 +6,28 @@
 \usage{
 cross_sectional_learning_score(
   pre_test,
-  pst_test,
+  post_test,
   scale = 1,
   na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
+  missing_action = c("omit", "error"),
+  method = c("clip", "empirical")
 )
 }
 \arguments{
 \item{pre_test}{data.frame of pre-test responses}
 
-\item{pst_test}{data.frame of post-test responses}
+\item{post_test}{data.frame of post-test responses}
 
 \item{scale}{numeric scaling factor for the score difference (default 1)}
 
 \item{na_as}{classification of NA responses}
 
 \item{missing_action}{structural missingness handling}
+
+\item{method}{`"clip"` (default) limits the proportion correct to
+[0.0001, 0.9999] before taking log odds, as in CRAN 0.7.0.
+`"empirical"` adds half a correct and half an incorrect answer,
+using (correct + 0.5) / (observed + 1), as in GitHub 0.8.0.}
 }
 \value{
 numeric vector of learning scores in [0, 1]
@@ -31,6 +37,14 @@ Applies the logistic function to the difference in cross-sectional logit
 scores. The result is bounded in [0, 1], but is not a calibrated probability
 of learning and is not an IRT estimate.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
 sim <- simulate_lca(n = 100, gk = 0.30, seed = 123, return_classes = TRUE)
 learning_score <- cross_sectional_learning_score(sim$pre, sim$post)

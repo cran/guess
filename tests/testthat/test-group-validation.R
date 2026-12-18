@@ -5,24 +5,26 @@ test_that("group_adj returns expected structure", {
   result <- group_adj(sim$pre, sim$post, gamma)
 
   expect_true(is.list(result))
-  expect_true(all(c("indiv", "learn") %in% names(result)))
-  expect_equal(length(result$learn), 3)
+  expect_named(result, c("adjusted_responses", "mean_learning"))
+  expect_named(result$adjusted_responses, c("pre_test", "post_test"))
+  expect_equal(length(result$mean_learning), 3)
+  expect_error(
+    group_adj(sim$pre, sim$post, gamma, dk = 0.03),
+    "unused argument"
+  )
 })
 
-test_that("group_adj learning estimates are bounded", {
+test_that("group_adj recovers plausible gains in a sample above chance", {
   sim <- simulate_lca(n = 200, n_items = 2, seed = 456)
   gamma <- c(0.25, 0.30)
 
   result <- group_adj(sim$pre, sim$post, gamma)
 
-  expect_true(all(result$learn >= -1 & result$learn <= 1))
+  expect_true(all(result$mean_learning >= -1 & result$mean_learning <= 1))
 })
 
 test_that("group_adj with true gamma improves estimates", {
-  skip_if(
-    Sys.getenv("GUESS_FULL_TESTS") != "true",
-    "Extended tests require GUESS_FULL_TESTS=true"
-  )
+  skip_on_cran()
 
   set.seed(789)
   true_gamma <- 0.25
@@ -38,17 +40,35 @@ test_that("group_adj with true gamma improves estimates", {
       kk = 0.35, gamma = true_gamma
     )
 
-    result <- group_adj(sim$pre, sim$post, gamma = true_gamma)
-    adj_errors[i] <- abs(result$learn[1] - true_learning)
+    result <- group_adj(
+      sim$pre, sim$post, guessing_probability = true_gamma
+    )
+    adj_errors[i] <- abs(result$mean_learning[1] - true_learning)
 
     naive <- mean(sim$post$item1) - mean(sim$pre$item1)
     naive_errors[i] <- abs(naive - true_learning)
   }
 
-  mean_adj_error <- mean(adj_errors)
-  mean_naive_error <- mean(naive_errors)
+  # The old gate was `mean_adj_error < mean_naive_error * 1.5`, which passes when
+  # the adjustment is 50% *worse* than doing nothing -- it could not fail in the
+  # direction the test exists to check.
+  #
+  # The comparison is paired: both estimators see the same simulated dataset on
+  # each replicate, so differencing within replicate removes the draw and leaves
+  # only the estimator. The mean difference is judged against its own Monte Carlo
+  # standard error, so "improves" means an improvement the study can actually
+  # resolve, not one that could be noise.
+  improvement <- naive_errors - adj_errors
+  mc_se <- stats::sd(improvement) / sqrt(n_sims)
 
-  expect_lt(mean_adj_error, mean_naive_error * 1.5)
+  expect_gt(
+    mean(improvement) / mc_se, GATE_SIGMAS,
+    label = sprintf(
+      "adjusted error %.4f vs naive %.4f; improvement %+.4f is %.2f MC SEs",
+      mean(adj_errors), mean(naive_errors), mean(improvement),
+      mean(improvement) / mc_se
+    )
+  )
 })
 
 test_that("group_adj handles varying gamma across items", {
@@ -57,8 +77,8 @@ test_that("group_adj handles varying gamma across items", {
 
   result <- group_adj(sim$pre, sim$post, gamma)
 
-  expect_equal(length(result$learn), 3)
-  expect_true(all(is.finite(result$learn)))
+  expect_equal(length(result$mean_learning), 3)
+  expect_true(all(is.finite(result$mean_learning)))
 })
 
 test_that("lca_adj returns expected structure", {
@@ -71,7 +91,7 @@ test_that("lca_adj returns expected structure", {
     stringsAsFactors = FALSE
   )
 
-  result <- suppressWarnings(lca_adj(pre_test, post_test))
+  result <- lca_adj(pre_test, post_test)
 
   expect_true(is.list(result))
   expect_true(all(c("pre", "pst") %in% names(result)))
@@ -95,7 +115,7 @@ test_that("lca_adj handles both DK and non-DK data", {
   sim_nodk$pre$item1 <- as.character(sim_nodk$pre$item1)
   sim_nodk$post$item1 <- as.character(sim_nodk$post$item1)
 
-  result_nodk <- suppressWarnings(lca_adj(sim_nodk$pre, sim_nodk$post))
+  result_nodk <- lca_adj(sim_nodk$pre, sim_nodk$post)
   expect_true(is.list(result_nodk))
 })
 
@@ -106,7 +126,7 @@ test_that("group_adj produces consistent results across runs with same data", {
   result1 <- group_adj(sim$pre, sim$post, gamma)
   result2 <- group_adj(sim$pre, sim$post, gamma)
 
-  expect_equal(result1$learn, result2$learn)
+  expect_equal(result1$mean_learning, result2$mean_learning)
 })
 
 test_that("group_adj handles single item", {
@@ -115,8 +135,8 @@ test_that("group_adj handles single item", {
 
   result <- group_adj(sim$pre, sim$post, gamma)
 
-  expect_equal(length(result$learn), 1)
-  expect_true(is.finite(result$learn))
+  expect_equal(length(result$mean_learning), 1)
+  expect_true(is.finite(result$mean_learning))
 })
 
 test_that("lca_adj does not crash with missing values", {

@@ -15,10 +15,10 @@ compare_learning_recovery <- function(n, n_items, gg = 0.35, gk = 0.30,
   if (!is.null(seed)) set.seed(seed)
 
   results <- data.frame(
-    sim = integer(n_sims),
-    cor_lca = numeric(n_sims),
-    cor_cs = numeric(n_sims),
-    lca_advantage = numeric(n_sims),
+    sim = seq_len(n_sims),
+    cor_lca = rep(NA_real_, n_sims),
+    cor_cs = rep(NA_real_, n_sims),
+    lca_advantage = rep(NA_real_, n_sims),
     stringsAsFactors = FALSE
   )
 
@@ -31,21 +31,17 @@ compare_learning_recovery <- function(n, n_items, gg = 0.35, gk = 0.30,
 
     tryCatch(
       {
-        fit <- person_item_lca_fit(sim_data$pre, sim_data$post)
+        fit <- fit_person_lca(sim_data$pre, sim_data$post)
         p_learned_lca <- posterior_learned(fit)
-        p_learned_cs <- cross_sectional_learning_score(sim_data$pre, sim_data$post)
+        p_learned_cs <- cross_sectional_learning_score(
+          sim_data$pre, sim_data$post, method = "empirical"
+        )
 
-        results$sim[s] <- s
-        results$cor_lca[s] <- cor(p_learned_lca, true_learned, use = "complete.obs")
-        results$cor_cs[s] <- cor(p_learned_cs, true_learned, use = "complete.obs")
-        results$lca_advantage[s] <- results$cor_lca[s] - results$cor_cs[s]
+        lca <- cor(p_learned_lca, true_learned, use = "complete.obs")
+        cs <- cor(p_learned_cs, true_learned, use = "complete.obs")
+        results[s, 2:4] <- c(lca, cs, lca - cs)
       },
-      error = function(e) {
-        results$sim[s] <- s
-        results$cor_lca[s] <- NA_real_
-        results$cor_cs[s] <- NA_real_
-        results$lca_advantage[s] <- NA_real_
-      }
+      error = function(e) NULL
     )
   }
   results
@@ -88,7 +84,7 @@ print(round(naive_learning, 3))
 cat(sprintf("\nMean naive learning: %.3f\n", mean(naive_learning)))
 
 ## ----workflow_fit-------------------------------------------------------------
-fit <- item_lca_fit(pre_test, post_test)
+fit <- fit_item_lca(pre_test, post_test)
 print(fit)
 
 ## ----workflow_interpret-------------------------------------------------------
@@ -103,16 +99,13 @@ comparison <- data.frame(
 )
 print(comparison, row.names = FALSE)
 
-## ----workflow_se, eval = FALSE------------------------------------------------
-# se_results <- lca_se(pre_test, post_test, n_boot = 100)
+## ----workflow_se--------------------------------------------------------------
+se_results <- lca_se(pre_test, post_test, n_resamples = 100, seed = 123)
+round(se_results$learning_standard_error, 3)
 
 ## ----workflow_diagnostics-----------------------------------------------------
-fit_stats <- fit_model(
-  pre_test, post_test,
-  fit$params["gamma", ],
-  fit$params[c("gg", "gk", "kk"), ]
-)
-print(fit_stats)
+fit_stats <- assess_item_lca_fit(fit, pre_test, post_test)
+print(fit_stats$statistics)
 
 ## ----workflow_groups----------------------------------------------------------
 group <- c(rep("treatment", 5), rep("control", 5))
@@ -122,8 +115,8 @@ post_treat <- post_test[group == "treatment", ]
 pre_ctrl <- pre_test[group == "control", ]
 post_ctrl <- post_test[group == "control", ]
 
-fit_treat <- item_lca_fit(pre_treat, post_treat)
-fit_ctrl <- item_lca_fit(pre_ctrl, post_ctrl)
+fit_treat <- fit_item_lca(pre_treat, post_treat)
+fit_ctrl <- fit_item_lca(pre_ctrl, post_ctrl)
 
 cat("Treatment group learning:", round(mean(fit_treat$learning), 3), "\n")
 cat("Control group learning:", round(mean(fit_ctrl$learning), 3), "\n")
@@ -177,7 +170,7 @@ sim <- simulate_lca(
   seed = 123
 )
 
-fit <- item_lca_fit(sim$pre, sim$post)
+fit <- fit_item_lca(sim$pre, sim$post)
 
 estimated <- c(
   gg = mean(fit$params["gg", ]),
@@ -216,7 +209,7 @@ for (sim in seq_len(n_sims)) {
 
   tryCatch(
     {
-      fit <- item_lca_fit(sim_data$pre, sim_data$post)
+      fit <- fit_item_lca(sim_data$pre, sim_data$post)
       estimates[sim, ] <- c(
         mean(fit$params["gg", ]),
         mean(fit$params["gk", ]),
@@ -249,7 +242,8 @@ knitr::kable(bias_table,
 ## ----se_assessment------------------------------------------------------------
 se_estimates <- apply(estimates, 2, sd, na.rm = TRUE)
 rmse <- sqrt(colMeans(
-  (estimates - matrix(true_params,
+  (estimates - matrix(
+    true_params,
     nrow = n_sims,
     ncol = 4, byrow = TRUE
   ))^2,
@@ -272,8 +266,10 @@ coverage <- numeric(4)
 for (j in 1:4) {
   ci_lower <- estimates[, j] - 1.96 * se_estimates[j]
   ci_upper <- estimates[, j] + 1.96 * se_estimates[j]
-  coverage[j] <- mean(true_params[j] >= ci_lower &
-    true_params[j] <= ci_upper, na.rm = TRUE)
+  coverage[j] <- mean(
+    true_params[j] >= ci_lower & true_params[j] <= ci_upper,
+    na.rm = TRUE
+  )
 }
 
 coverage_table <- data.frame(
@@ -317,7 +313,7 @@ for (s in seq_along(sample_sizes)) {
 
     tryCatch(
       {
-        fit <- item_lca_fit(sim_data$pre, sim_data$post)
+        fit <- fit_item_lca(sim_data$pre, sim_data$post)
         estimates_n[sim, ] <- c(
           mean(fit$params["gg", ]),
           mean(fit$params["gk", ]),
@@ -330,7 +326,8 @@ for (s in seq_along(sample_sizes)) {
   }
 
   rmse_by_n[s, ] <- sqrt(colMeans(
-    (estimates_n - matrix(true_params,
+    (estimates_n - matrix(
+      true_params,
       nrow = n_sims_quick,
       ncol = 4,
       byrow = TRUE
@@ -359,23 +356,23 @@ sim_dk <- simulate_lca_dk(
   seed = 456
 )
 
-fit_dk <- item_lca_fit(sim_dk$pre, sim_dk$post)
+dk_fit <- fit_item_lca(sim_dk$pre, sim_dk$post)
 
 cat("True learning (gk): 0.15\n")
-cat(sprintf("Estimated gk: %.3f\n", fit_dk$params["gk", 1]))
-cat(sprintf("\nTrue total learning (gk + kd): %.2f\n", 0.15 + 0.10))
-cat(sprintf("Estimated total: %.3f\n", fit_dk$learning[1]))
+cat(sprintf("Estimated gk: %.3f\n", dk_fit$params["gk", 1]))
+cat(sprintf("\nTrue total learning (gk + dk): %.2f\n", 0.15 + 0.10))
+cat(sprintf("Estimated total: %.3f\n", dk_fit$learning[1]))
 
-## ----validate_recovery_demo, eval = FALSE-------------------------------------
-# results <- validate_recovery(
-#   true_params = c(gg = 0.35, gk = 0.30, kk = 0.35, gamma = 0.25),
-#   n = 500,
-#   n_items = 2,
-#   n_sims = 100,
-#   seed = 789
-# )
-# 
-# print(results)
+## ----validate_recovery_demo---------------------------------------------------
+results <- validate_recovery(
+  true_params = c(gg = 0.35, gk = 0.30, kk = 0.35, gamma = 0.25),
+  n = 500,
+  n_items = 2,
+  n_sims = 100,
+  seed = 789
+)
+
+print(results)
 
 ## ----posterior_demo-----------------------------------------------------------
 sim <- simulate_lca(
@@ -383,7 +380,7 @@ sim <- simulate_lca(
   seed = 123, return_classes = TRUE
 )
 
-fit <- person_item_lca_fit(sim$pre, sim$post)
+fit <- fit_person_lca(sim$pre, sim$post)
 
 posteriors <- posterior_class_probs(fit)
 head(posteriors)
@@ -395,7 +392,7 @@ cor_with_truth <- cor(p_learned_lca, as.numeric(sim$learned))
 cat(sprintf("LCA correlation with true learning: %.3f\n", cor_with_truth))
 
 ## ----cross_sectional_demo-----------------------------------------------------
-p_learned_cs <- cross_sectional_learning_score(sim$pre, sim$post)
+p_learned_cs <- cross_sectional_learning_score(sim$pre, sim$post, method = "empirical")
 
 cor_cs <- cor(p_learned_cs, as.numeric(sim$learned))
 cat(sprintf("Cross-sectional correlation: %.3f\n", cor_cs))
@@ -449,7 +446,7 @@ sim <- simulate_lca(
   n = 500, n_items = 5, gk = 0.30, gamma = 0.25,
   seed = 101, return_classes = TRUE
 )
-fit <- person_item_lca_fit(sim$pre, sim$post)
+fit <- fit_person_lca(sim$pre, sim$post)
 posteriors <- posterior_class_probs(fit)
 
 posteriors$true_class <- sim$true_class

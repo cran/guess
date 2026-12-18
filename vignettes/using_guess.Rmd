@@ -13,9 +13,9 @@ vignette: >
 
 Over informative processes, naive estimator of learning---difference between post and pre process scores---underestimates actual learning. A heuristic account for why the naive estimator is negatively biased is as follows: people know as much or more after exposed to an informative process than before it. And the less people know, the larger the number of items they don't know. And greater the opportunity to guess. 
 
-Guessing, even when random, only increases the proportion correct. Thus, bias due to guessing for naive measures of knowledge is always positive. On average, thus, there is more positive bias in the pre-process scores than post-process scores. And naturally, subtracting pre-process scores from post-process provides an attenuated estimate of actual learning. For a more complete treatment of the issue, read [this paper](https://gsood.com/research/papers/guess.pdf) by Ken Cor and Gaurav Sood.
+Guessing, even when random, only increases the proportion correct. Thus, bias due to guessing for naive measures of knowledge is always positive. On average, thus, there is more positive bias in the pre-process scores than post-process scores. And naturally, subtracting pre-process scores from post-process provides an attenuated estimate of actual learning. For a more complete treatment of the issue, read [this paper](https://doi.org/10.1093/pan/mpw010) by Ken Cor and Gaurav Sood.
 
-We provide a few different ways to adjust estimates of learning for guessing. For now, we limit our attention to cases where the same battery of knowledge questions has been asked in both the pre- and the post-process wave. And to cases where closed-ended questions have been asked. (Guessing is not a serious issue on open-ended items. See more evidence for that in [DK Means DK](https://johnbullock.org/papers/DKs/DK.pdf) by Robert Luskin and John Bullock.)  More generally, the package implements the methods to adjust learning for guessing discussed in [this paper](https://gsood.com/research/papers/guess.pdf).
+We provide a few different ways to adjust estimates of learning for guessing. For now, we limit our attention to cases where the same battery of knowledge questions has been asked in both the pre- and the post-process wave. And to cases where closed-ended questions have been asked. (Guessing is not a serious issue on open-ended items. See more evidence for that in [DK Means DK](https://johnbullock.org/papers/DKs/DK.pdf) by Robert Luskin and John Bullock.)  More generally, the package implements the methods to adjust learning for guessing discussed in [this paper](https://doi.org/10.1093/pan/mpw010).
 
 ### Measuring Learning:
 
@@ -33,7 +33,7 @@ If you assume that the data are missing completely at random, you can simply ign
 We now know a little bit about Don't Know. One generally strategy is to treat Don't Know responses as ignorance. But research suggests that on average there is approximately 3\% hidden knowledge behind Don't Know responses. See [DK Means DK](https://johnbullock.org/papers/DKs/DK.pdf) by Robert Luskin and John Bullock. Thus one can also choose to replace Don't Know responses with .03.
 
 3. **Related Knowledge**  
-People either know a particular piece of information or they don't. On an open-ended question, they may struggle to remember it but those kinds of concerns don't apply to closed-ended questions where the task is simply to identify the correct answer. What does on occassion happen on closed-ended questions is that people have related cognitions. So for instance, asked to identify the prime minister of France, the respondents sometimes know that one of the options is the king of Sudan and may guess randomly between the remaining options. But that isn't the same as knowing the prime minister of France. 
+People either know a particular piece of information or they don't. On an open-ended question, they may struggle to remember it but those kinds of concerns don't apply to closed-ended questions where the task is simply to identify the correct answer. What does on occasion happen on closed-ended questions is that people have related cognitions. So for instance, asked to identify the prime minister of France, the respondents sometimes know that one of the options is the king of Sudan and may guess randomly between the remaining options. But that isn't the same as knowing the prime minister of France. 
 
 #### Standard Correction for Guessing
 
@@ -41,7 +41,7 @@ The standard correction for guessing assumes that people guess randomly. And tha
 
 #### Latent Class Correction for Guessing
 
-See the [paper](https://gsood.com/research/papers/guess.pdf) for details.
+See the [paper](https://doi.org/10.1093/pan/mpw010) for details.
 
 ----
 
@@ -56,9 +56,9 @@ install.packages("guess")
 To get the current development version from GitHub:
 
 ```{r, eval = FALSE, install}
-# install.packages("devtools")
+# install.packages("devtools") # nolint
 library(devtools)
-# devtools::install_github("soodoku/guess")
+# devtools::install_github("soodoku/guess") # nolint
 ```
 
 ### Usage
@@ -72,7 +72,7 @@ To adjust estimates of learning for standard correction of guessing, use `stnd_c
 1. For current purposes, we assume missing responses to indicate ignorance. Thus functions internally code missing responses as 0.
 2. If the items offer an option to mark `Don't know`, code all `Don't Know` responses as 'd'.
 
-```{r eval = FALSE, stndcor}
+```{r stndcor}
 # Load library
 library(guess)
 
@@ -82,11 +82,13 @@ pst_test <- pre_test + cbind(c(0, 1, 1, 0, 0), c(0, 1, 0, 0, 1))
 lucky <- rep(.25, 2)
 
 # Unadjusted Effect
-# Treating Don't Know as ignorance
-colMeans(nona(pst_test) - nona(pre_test))
+# Treating missing responses as ignorance
+pre_ignorance <- replace(pre_test, is.na(pre_test), 0)
+pst_ignorance <- replace(pst_test, is.na(pst_test), 0)
+colMeans(pst_ignorance - pre_ignorance)
 
 # MCAR
-colMeans(pst_test - pre_test, na.rm = T)
+colMeans(pst_test - pre_test, na.rm = TRUE)
 
 # Adjusted Effect
 stnd_cor(pre_test, pst_test, lucky)
@@ -94,45 +96,51 @@ stnd_cor(pre_test, pst_test, lucky)
 
 #### Transition Matrix
 
-```{r eval = FALSE, transmat}
+```{r count-transitions}
 # Without Don't Know
 pre_test_var <- c(1, 0, 0, 1, 0, 1, 0)
 pst_test_var <- c(1, 0, 1, 1, 0, 1, 1)
-print(transmat(pre_test_var, pst_test_var))
+count_transitions(pre_test_var, pst_test_var)
 
 # With Don't Know
 pre_test_var <- c(1, 0, NA, 1, "d", "d", 0, 1, 0)
 pst_test_var <- c(1, 0, 1, "d", 1, 0, 1, 1, "d")
-print(transmat(pre_test_var, pst_test_var))
+count_transitions(pre_test_var, pst_test_var)
 ```
 
 #### Adjusting Using the Latent Class Model
 
-```{r eval = FALSE, guesstimate}
+```{r guesstimate}
 # Create example data for demonstration
 set.seed(123)
 nitems <- 10 # Number of knowledge questions
 npeople <- 100 # Number of respondents
 
 # Generate simulated pre-test and post-test responses (0=incorrect, 1=correct)
-pre_test <- replicate(nitems, rbinom(npeople, 1, 0.4)) # 40% correct pre-test
-post_test <- replicate(nitems, rbinom(npeople, 1, 0.6)) # 60% correct post-test
+pre_test <- as.data.frame(replicate(nitems, rbinom(npeople, 1, 0.4)))
+post_test <- as.data.frame(replicate(nitems, rbinom(npeople, 1, 0.6)))
+names(pre_test) <- names(post_test) <- paste0("item", seq_len(nitems))
 
-transmatrix <- multi_transmat(pre_test, post_test)
+transmatrix <- count_item_transitions(pre_test, post_test)
 
-res <- lca_cor(transmatrix)
+res <- fit_item_lca_counts(transmatrix)
 
 round(res$params[, 1:4], 3)
 
 round(res$learning[1:4], 3)
 
 # LCA Correction with Don't Know responses
-# Generate data with Don't Know responses (coded as 2)
-pre_test_dk <- replicate(nitems, sample(c(0, 1, 2), npeople, replace = TRUE, prob = c(0.5, 0.35, 0.15)))
-post_test_dk <- replicate(nitems, sample(c(0, 1, 2), npeople, replace = TRUE, prob = c(0.4, 0.45, 0.15)))
+# Generate data with Don't Know responses (coded as "d")
+pre_test_dk <- as.data.frame(replicate(
+  nitems, sample(c("0", "1", "d"), npeople, replace = TRUE, prob = c(0.5, 0.35, 0.15))
+))
+post_test_dk <- as.data.frame(replicate(
+  nitems, sample(c("0", "1", "d"), npeople, replace = TRUE, prob = c(0.4, 0.45, 0.15))
+))
+names(pre_test_dk) <- names(post_test_dk) <- paste0("item", seq_len(nitems))
 
-transmatrix <- multi_transmat(pre_test_dk, post_test_dk, force9 = TRUE)
-res_dk <- lca_cor(transmatrix)
+transmatrix <- count_item_transitions(pre_test_dk, post_test_dk)
+res_dk <- fit_item_lca_counts(transmatrix)
 
 round(res_dk$params[, 1:4], 3)
 
@@ -143,20 +151,42 @@ round(res_dk$learning[1:4], 3)
 
 Account for propensity to guess and item level attribute that a guess would be lucky. 
 
-```{r eval = FALSE, grp_adjust}
-pre_test_var <- data.frame(pre = c(1, 0, 1, 1, 0, "d", "d", 0, 1, NA, 0, 1, 1, 1, 1, 0, 0, "d", 0, 0))
-pst_test_var <- data.frame(pst = c(1, 0, NA, 1, "d", 1, 0, 1, 1, "d", 1, 1, 1, 0, 1, 1, 0, 1, 1, 0))
+```{r grp_adjust}
+pre_test_var <- data.frame(
+  item = c(1, 0, 1, 1, 0, "d", "d", 0, 1, NA, 0, 1, 1, 1, 1, 0, 0, "d", 0, 0)
+)
+pst_test_var <- data.frame(
+  item = c(1, 0, NA, 1, "d", 1, 0, 1, 1, "d", 1, 1, 1, 0, 1, 1, 0, 1, 1, 0)
+)
 grp <- c(rep(1, 10), rep(0, 10))
 
-group_adj(pre_test_var, pst_test_var, gamma = 0, dk = 0)$learn
-group_adj(pre_test_var, pst_test_var, gamma = .25, dk = 0)$learn
-stnd_cor(pre_test_var, pst_test_var, lucky = .25)$learn
+group_adj(
+  pre_test_var, pst_test_var,
+  guessing_probability = 0, knowledge_given_dont_know = 0
+)$mean_learning
+group_adj(
+  pre_test_var, pst_test_var,
+  guessing_probability = .25, knowledge_given_dont_know = 0
+)$mean_learning
+stnd_cor(pre_test_var, pst_test_var, guessing_probability = .25)$learn
 
-grp0_raw <- group_adj(subset(pre_test_var, grp == 0), subset(pst_test_var, grp == 0), gamma = 0, dk = 0)$learn
-grp1_raw <- group_adj(subset(pre_test_var, grp == 1), subset(pst_test_var, grp == 1), gamma = 0, dk = 0)$learn
+grp0_raw <- group_adj(
+  subset(pre_test_var, grp == 0), subset(pst_test_var, grp == 0),
+  guessing_probability = 0, knowledge_given_dont_know = 0
+)$mean_learning
+grp1_raw <- group_adj(
+  subset(pre_test_var, grp == 1), subset(pst_test_var, grp == 1),
+  guessing_probability = 0, knowledge_given_dont_know = 0
+)$mean_learning
 
-grp0_adj <- group_adj(subset(pre_test_var, grp == 0), subset(pst_test_var, grp == 0), gamma = .25, dk = 0)$learn
-grp1_adj <- group_adj(subset(pre_test_var, grp == 1), subset(pst_test_var, grp == 1), gamma = .25, dk = 0)$learn
+grp0_adj <- group_adj(
+  subset(pre_test_var, grp == 0), subset(pst_test_var, grp == 0),
+  guessing_probability = .25, knowledge_given_dont_know = 0
+)$mean_learning
+grp1_adj <- group_adj(
+  subset(pre_test_var, grp == 1), subset(pst_test_var, grp == 1),
+  guessing_probability = .25, knowledge_given_dont_know = 0
+)$mean_learning
 
 grp0_raw - grp1_raw
 grp0_adj - grp1_adj
@@ -164,34 +194,32 @@ grp0_adj - grp1_adj
 
 #### Standard Errors
 
-```{r eval = FALSE, lca_err}
-# Raw
-# Generate some data without DK
-pre_test <- data.frame(item1 = c(1, 0, 0, 1, 0), item2 = c(1, NA, 0, 1, 0))
-pst_test <- pre_test + cbind(c(0, 1, 1, 0, 0), c(0, 1, 0, 0, 1))
-diff <- pst_test - pre_test
-stnd_err <- sapply(diff, function(x) sqrt(var(x, na.rm = T) / length(x)))
+```{r lca_err}
+# Raw: standard error of the mean pre/post difference
+change <- post_test - pre_test
+sapply(change, function(x) sd(x) / sqrt(length(x)))
 
-# Bootstrapped s.e.
+# LCA model, bootstrapped over respondents
+lca_stnd_err <- lca_se(pre_test, post_test, n_resamples = 10, seed = 123)
+round(lca_stnd_err$learning_standard_error, 3)
 
-# LCA model
-lca_stnd_err <- lca_se(pre_test, post_test, 10)
-sapply(lca_stnd_err, function(x) round(head(x, 1), 3))
-
-lca_dk_stnd_err <- lca_se(pre_test_dk, post_test_dk, 10)
-sapply(lca_dk_stnd_err, function(x) round(head(x, 1), 3))
+lca_dk_stnd_err <- lca_se(pre_test_dk, post_test_dk, n_resamples = 10, seed = 123)
+round(lca_dk_stnd_err$learning_standard_error, 3)
 ```
+
+The last column of `learning_standard_error` is the standard error of the
+aggregate estimate, which pools transitions across items.
 
 #### Fit
 
-```{r eval = FALSE, fit_lca}
-fit <- fit_nodk(pre_test, post_test, res$params["gamma", ], res$params[c("gg", "gk", "kk"), ])
+```{r fit_lca}
+fit <- assess_item_lca_fit(res, pre_test, post_test)
 
-print(fit[, 1:4])
+print(fit$statistics)
 
-fit <- fit_dk(pre_test_dk, post_test_dk, res_dk$params["gamma", ], res_dk$params[c("gg", "gk", "gd", "kk", "dg", "dk", "dd"), ], force9 = TRUE)
+fit <- assess_item_lca_fit(res_dk, pre_test_dk, post_test_dk)
 
-print(fit[, 1:4])
+print(fit$statistics)
 ```
 
 #### Model Criticism: Perplexity and Cross-Validation
@@ -206,90 +234,57 @@ Two sets of functions are available:
 - `*_items`: Work with aggregated transition matrices, split by items
 - `*_individuals`: Work with individual-level data, split by individuals
 
-```{r eval = FALSE, model_criticism}
+```{r model_criticism}
 # Generate data
 set.seed(42)
 nitems <- 10
 npeople <- 200
 
 pre_test <- as.data.frame(replicate(nitems, rbinom(npeople, 1, 0.4)))
-post_test <- as.data.frame(replicate(nitems, pmin(1, pre_test +
-  replicate(nitems, rbinom(npeople, 1, 0.25)))))
+post_test <- as.data.frame(
+  pmin(as.matrix(pre_test) + replicate(nitems, rbinom(npeople, 1, 0.25)), 1)
+)
 names(pre_test) <- names(post_test) <- paste0("item", 1:nitems)
 
 # Fit model using convenience wrapper
-fit <- item_lca_fit(pre_test, post_test)
+fit <- fit_item_lca(pre_test, post_test)
 
 # Or equivalently:
-# transmatrix <- multi_transmat(pre_test, post_test)
-# fit <- lca_cor(transmatrix)
+# transmatrix <- count_item_transitions(pre_test, post_test) # nolint
+# fit <- fit_item_lca_counts(transmatrix) # nolint
 ```
 
-##### Perplexity from aggregated data (items)
+##### Scores from aggregated item data
 
-```{r eval = FALSE, perplexity_items}
-transmatrix <- multi_transmat(pre_test, post_test)
+```{r score_item_lca}
+transmatrix <- count_item_transitions(pre_test, post_test)
+score <- score_item_lca(fit, transmatrix)
 
-# Overall perplexity
-perplexity_items(fit, transmatrix)
-
-# Per-item perplexity
-sapply(1:nitems, function(i) perplexity_items(fit, transmatrix, item = i))
+score$perplexity
+score$item_scores
 ```
 
-##### Perplexity from individual data
+##### Scoring individual data
 
-```{r eval = FALSE, perplexity_individuals}
-# Overall perplexity (averaged across individuals)
-perplexity_individuals(fit, pre_test, post_test)
+```{r score_individual_lca}
+individual_score <- score_individual_lca(fit, pre_test, post_test)
 
-# Per-individual perplexity (identify poorly-fit respondents)
-ind_ppl <- perplexity_individuals(fit, pre_test, post_test, per_individual = TRUE)
-hist(ind_ppl, main = "Distribution of Individual Perplexity")
-```
-
-##### Cross-validation over items
-
-Useful when you have many items and want to assess generalization to new items.
-
-```{r eval = FALSE, cv_items}
-transmatrix <- multi_transmat(pre_test, post_test)
-cv_result <- cv_items(transmatrix, k = 5, seed = 123)
-
-cv_result$perplexity # Held-out perplexity
-cv_result$se # Standard error across folds
-cv_result$fold_results # Per-fold details
+individual_score$perplexity
+hist(
+  individual_score$individual_scores$perplexity,
+  main = "Distribution of Individual Perplexity"
+)
 ```
 
 ##### Cross-validation over individuals
 
 Useful when you want to assess generalization to new respondents.
 
-```{r eval = FALSE, cv_individuals}
-cv_result <- cv_individuals(pre_test, post_test, k = 5, seed = 123)
+```{r cv_individual_lca}
+cv_result <- cv_individual_lca(pre_test, post_test, k = 5, seed = 123)
 
 cv_result$perplexity # Held-out perplexity
-cv_result$se # Standard error across folds
 cv_result$fold_results # Per-fold details
-```
-
-##### Model comparison
-
-Use perplexity to compare different model specifications or parameter settings.
-
-```{r eval = FALSE, model_comparison}
-# True parameters (if known from simulation)
-true_params <- c(0.4, 0.3, 0.3, 0.25)
-
-# Misspecified parameters
-bad_params <- c(0.1, 0.1, 0.8, 0.5)
-
-transmatrix <- multi_transmat(pre_test, post_test)
-
-# Compare: lower perplexity = better fit
-perplexity_items(true_params, transmatrix)
-perplexity_items(bad_params, transmatrix)
-perplexity_items(fit, transmatrix) # Fitted model should be close to true
 ```
 
 #### Simulation and Parameter Recovery Validation
@@ -298,7 +293,7 @@ The package provides functions to simulate data from known parameters, useful fo
 
 ##### Basic simulation (No-DK model)
 
-```{r eval = FALSE, simulate_lca}
+```{r simulate_lca}
 # Simulate data with known learning rate of 30%
 sim <- simulate_lca(
   n = 500, # 500 individuals
@@ -311,13 +306,13 @@ sim <- simulate_lca(
 )
 
 # Fit model and check recovery
-fit <- item_lca_fit(sim$pre, sim$post)
+fit <- fit_item_lca(sim$pre, sim$post)
 fit$params["gk", ] # Should be close to 0.30 (true learning rate)
 ```
 
 ##### Simulation with Don't Know responses
 
-```{r eval = FALSE, simulate_dk}
+```{r simulate_dk}
 # Simulate DK data with known parameters
 sim_dk <- simulate_lca_dk(
   n = 500,
@@ -329,15 +324,15 @@ sim_dk <- simulate_lca_dk(
 )
 
 # Fit DK model
-fit_dk <- item_lca_fit(sim_dk$pre, sim_dk$post)
-fit_dk$params["gk", ] # Should be close to 0.15
+dk_fit <- fit_item_lca(sim_dk$pre, sim_dk$post)
+dk_fit$params["gk", ] # Should be close to 0.15
 ```
 
 ##### Comprehensive parameter recovery validation
 
 Use `validate_recovery()` for Monte Carlo studies of parameter recovery:
 
-```{r eval = FALSE, validate_recovery}
+```{r validate_recovery}
 # Run 100 simulations to assess parameter recovery
 results <- validate_recovery(
   true_params = c(gg = 0.35, gk = 0.30, kk = 0.35, gamma = 0.25),
@@ -348,24 +343,25 @@ results <- validate_recovery(
 )
 
 # View results
+# Bias, RMSE, and Monte Carlo SD for each parameter, averaged across items
 print(results)
-# Shows: bias, RMSE, standard error, and coverage for each parameter
 ```
 
 #### Statistical Efficiency: Sample Size and Parameter Recovery
 
-Individual-level pre/post response data provides rich information for parameter estimation. As sample size increases, the LCA model produces more precise estimates with lower bias and better confidence interval coverage. This section demonstrates these efficiency gains through simulation studies.
+As sample size increases, the item-level LCA produces more precise estimates. This section shows how precision changes with sample size, number of items, and the true parameters, using simulation.
 
 We assess estimation quality using three metrics:
+
 - **Bias**: Mean estimate minus true value (should approach 0)
 - **RMSE**: Root mean squared error (reflects both bias and variance)
-- **Coverage**: Proportion of 95% CIs containing the true value (should approach 0.95)
+- **SD**: Standard deviation of the estimates across simulations
 
 ##### Sample Size Effect
 
 The most fundamental efficiency result is that RMSE decreases approximately with 1/√n. Here we compare parameter recovery across different sample sizes:
 
-```{r eval = FALSE, sample_size_effect}
+```{r sample_size_effect}
 # Compare parameter recovery across sample sizes
 sample_sizes <- c(100, 250, 500, 1000)
 true_params <- c(gg = 0.35, gk = 0.30, kk = 0.35, gamma = 0.25)
@@ -382,7 +378,7 @@ efficiency_table <- do.call(rbind, lapply(seq_along(sample_sizes), function(i) {
     parameter = r$parameter,
     bias = round(r$bias, 4),
     rmse = round(r$rmse, 4),
-    coverage = round(r$coverage_95, 2)
+    sd = round(r$estimate_sd, 4)
   )
 }))
 
@@ -391,19 +387,17 @@ gk_results <- efficiency_table[efficiency_table$parameter == "gk", ]
 print(gk_results)
 ```
 
-Expected pattern for the learning parameter (gk):
-- n=100: RMSE ~0.10-0.12, coverage ~0.85
-- n=250: RMSE ~0.06-0.08, coverage ~0.90
-- n=500: RMSE ~0.04-0.06, coverage ~0.93
-- n=1000: RMSE ~0.03-0.04, coverage ~0.95
+If RMSE falls with 1/√n, doubling the sample size divides it by about √2:
 
-The ratio of RMSEs between adjacent sample sizes should be approximately √2 (e.g., RMSE at n=500 / RMSE at n=1000 ≈ √2), confirming the 1/√n efficiency pattern.
+```{r sample_size_ratio}
+round(gk_results$rmse[gk_results$n == 500] / gk_results$rmse[gk_results$n == 1000], 2)
+```
 
 ##### Number of Items Effect
 
-Each item provides independent information about the guessing probability (gamma). With more items, gamma is estimated more precisely, which indirectly improves estimation of the latent class proportions:
+The item-level model fits each item separately, so adding items does not make any one item's estimates more precise. `validate_recovery()` averages each parameter across items, however, and the simulated items share the same true values. The RMSE of that average falls as items are added:
 
-```{r eval = FALSE, items_effect}
+```{r items_effect}
 # Compare recovery with varying number of items
 n_items_values <- c(1, 2, 5, 10)
 true_params <- c(gg = 0.35, gk = 0.30, kk = 0.35, gamma = 0.25)
@@ -419,7 +413,7 @@ items_table <- do.call(rbind, lapply(seq_along(n_items_values), function(i) {
     n_items = n_items_values[i],
     parameter = r$parameter,
     rmse = round(r$rmse, 4),
-    coverage = round(r$coverage_95, 2)
+    sd = round(r$estimate_sd, 4)
   )
 }))
 
@@ -428,13 +422,13 @@ gamma_results <- items_table[items_table$parameter == "gamma", ]
 print(gamma_results)
 ```
 
-With more items, gamma estimation improves substantially because each item provides an independent estimate of the guessing rate. This also improves the identifiability of the latent class proportions.
+This gain comes from averaging across items. It says how well the model recovers an across-item average, not how well it estimates any single item.
 
 ##### Parameter Scenarios
 
 Recovery performance varies with the true parameter configuration. Some scenarios are inherently harder to estimate:
 
-```{r eval = FALSE, parameter_scenarios}
+```{r parameter_scenarios}
 # Test different true parameter configurations
 scenarios <- list(
   balanced = c(gg = 0.35, gk = 0.30, kk = 0.35, gamma = 0.25),
@@ -453,17 +447,17 @@ gk_comparison <- data.frame(
   true_gk = sapply(scenarios, function(p) p["gk"]),
   bias = sapply(scenario_results, function(r) round(r$bias[r$parameter == "gk"], 4)),
   rmse = sapply(scenario_results, function(r) round(r$rmse[r$parameter == "gk"], 4)),
-  coverage = sapply(scenario_results, function(r) round(r$coverage_95[r$parameter == "gk"], 2))
+  sd = sapply(scenario_results, function(r) round(r$estimate_sd[r$parameter == "gk"], 4))
 )
 print(gk_comparison)
 ```
 
-##### Why Individual-Level Data Provides Efficiency Gains
+##### When Individual-Level Data Adds Information
 
-The key advantage of individual-level data is that it preserves **inter-item correlation** within individuals. When we observe the same person's responses across multiple items, we can exploit the correlation structure:
+The item-level model above uses only each item's transition counts, so it ignores which responses came from the same person. `fit_person_lca()` uses that information. It assumes each person follows one `gg`, `gk`, or `kk` trajectory across all items, which makes a person's responses correlated across items:
 
-- Individuals in the "know-know" (kk) class tend to answer multiple items correctly
-- Individuals in the "guess-guess" (gg) class show inconsistent patterns across items
-- This correlation provides information beyond what aggregated transition matrices capture
+- People in the know-know (`kk`) class answer every item correctly
+- People in the guess-guess (`gg`) class answer correctly only as often as their guesses succeed
+- A person who is correct on items 1, 2, and 3 is therefore more likely to be in `kk` than a lucky guesser
 
-With aggregated data, we only observe cell counts (e.g., how many people went from correct to correct). With individual data, we observe that the *same* person answered correctly on items 1, 2, and 3---information that helps distinguish true knowledge from lucky guessing.
+Aggregated transition counts cannot see this pattern. Individual responses can, provided the one-trajectory-per-person assumption holds.

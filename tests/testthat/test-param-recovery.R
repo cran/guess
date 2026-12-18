@@ -1,8 +1,5 @@
 test_that("no-DK model recovers true parameters", {
-  skip_if(
-    Sys.getenv("GUESS_FULL_TESTS") != "true",
-    "Extended tests require GUESS_FULL_TESTS=true"
-  )
+  skip_on_cran()
 
   set.seed(12345)
   true_gg <- 0.35
@@ -21,26 +18,20 @@ test_that("no-DK model recovers true parameters", {
       gg = true_gg, gk = true_gk,
       kk = true_kk, gamma = true_gamma
     )
-    fit <- item_lca_fit(data$pre, data$post)
+    fit <- fit_item_lca(data$pre, data$post)
     estimates[sim, ] <- fit$params[, 1]
   }
 
-  bias_gg <- mean(estimates[, "gg"]) - true_gg
-  bias_gk <- mean(estimates[, "gk"]) - true_gk
-  bias_kk <- mean(estimates[, "kk"]) - true_kk
-  bias_gamma <- mean(estimates[, "gamma"]) - true_gamma
-
-  expect_lt(abs(bias_gg), 0.05)
-  expect_lt(abs(bias_gk), 0.05)
-  expect_lt(abs(bias_kk), 0.05)
-  expect_lt(abs(bias_gamma), 0.10)
+  # Against the Monte Carlo standard error rather than fixed 0.05/0.10, so that
+  # raising n_sims tightens the test instead of leaving it where it was.
+  expect_unbiased(estimates[, "gg"], true_gg, "gg")
+  expect_unbiased(estimates[, "gk"], true_gk, "gk")
+  expect_unbiased(estimates[, "kk"], true_kk, "kk")
+  expect_unbiased(estimates[, "gamma"], true_gamma, "gamma")
 })
 
 test_that("DK model recovers learning parameter", {
-  skip_if(
-    Sys.getenv("GUESS_FULL_TESTS") != "true",
-    "Extended tests require GUESS_FULL_TESTS=true"
-  )
+  skip_on_cran()
 
   set.seed(67890)
   true_gk <- 0.15
@@ -52,12 +43,11 @@ test_that("DK model recovers learning parameter", {
 
   for (sim in seq_len(n_sims)) {
     data <- simulate_lca_dk(n_obs, gk = true_gk)
-    fit <- item_lca_fit(data$pre, data$post)
+    fit <- fit_item_lca(data$pre, data$post)
     estimates[sim] <- fit$params["gk", 1]
   }
 
-  bias <- mean(estimates, na.rm = TRUE) - true_gk
-  expect_lt(abs(bias), 0.10)
+  expect_unbiased(estimates, true_gk, "DK model gk")
 })
 
 test_that("learning estimate improves with sample size", {
@@ -74,7 +64,7 @@ test_that("learning estimate improves with sample size", {
 
     for (sim in seq_len(n_sims)) {
       data <- simulate_lca(n, gg = 0.4, gk = true_gk, kk = 0.35, gamma = 0.25)
-      fit <- item_lca_fit(data$pre, data$post)
+      fit <- fit_item_lca(data$pre, data$post)
       estimates[sim] <- fit$params["gk", 1]
     }
 
@@ -93,7 +83,7 @@ test_that("parameter recovery works across different gamma values", {
       n = 300, gg = 0.4, gk = 0.3, kk = 0.3,
       gamma = true_gamma
     )
-    fit <- item_lca_fit(data$pre, data$post)
+    fit <- fit_item_lca(data$pre, data$post)
 
     est_gamma <- fit$params["gamma", 1]
     expect_lt(abs(est_gamma - true_gamma), 0.20)
@@ -110,7 +100,7 @@ test_that("multi-item estimation produces consistent results", {
     n_items = n_items, gg = 0.35, gk = true_gk,
     kk = 0.35, gamma = 0.25
   )
-  fit <- item_lca_fit(data$pre, data$post)
+  fit <- fit_item_lca(data$pre, data$post)
 
   learning_estimates <- fit$params["gk", ]
   expect_equal(length(learning_estimates), n_items)
@@ -133,7 +123,7 @@ test_that("extreme parameter values are recoverable", {
       n = 500, gg = params["gg"], gk = params["gk"],
       kk = params["kk"], gamma = 0.25
     )
-    fit <- item_lca_fit(data$pre, data$post)
+    fit <- fit_item_lca(data$pre, data$post)
 
     estimates <- fit$params[c("gg", "gk", "kk"), 1]
     correlation <- cor(estimates, unname(params))

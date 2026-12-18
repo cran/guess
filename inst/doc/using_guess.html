@@ -12,7 +12,7 @@
 
 <meta name="author" content="Gaurav Sood" />
 
-<meta name="date" content="2026-08-02" />
+<meta name="date" content="2026-12-17" />
 
 <title>Using guess</title>
 
@@ -341,7 +341,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <h1 class="title toc-ignore">Using guess</h1>
 <h4 class="author">Gaurav Sood</h4>
-<h4 class="date">2026-08-02</h4>
+<h4 class="date">2026-12-17</h4>
 
 
 
@@ -358,8 +358,8 @@ Thus, bias due to guessing for naive measures of knowledge is always
 positive. On average, thus, there is more positive bias in the
 pre-process scores than post-process scores. And naturally, subtracting
 pre-process scores from post-process provides an attenuated estimate of
-actual learning. For a more complete treatment of the issue, read <a href="https://gsood.com/research/papers/guess.pdf">this paper</a> by Ken
-Cor and Gaurav Sood.</p>
+actual learning. For a more complete treatment of the issue, read <a href="https://doi.org/10.1093/pan/mpw010">this paper</a> by Ken Cor and
+Gaurav Sood.</p>
 <p>We provide a few different ways to adjust estimates of learning for
 guessing. For now, we limit our attention to cases where the same
 battery of knowledge questions has been asked in both the pre- and the
@@ -367,7 +367,7 @@ post-process wave. And to cases where closed-ended questions have been
 asked. (Guessing is not a serious issue on open-ended items. See more
 evidence for that in <a href="https://johnbullock.org/papers/DKs/DK.pdf">DK Means DK</a> by
 Robert Luskin and John Bullock.) More generally, the package implements
-the methods to adjust learning for guessing discussed in <a href="https://gsood.com/research/papers/guess.pdf">this paper</a>.</p>
+the methods to adjust learning for guessing discussed in <a href="https://doi.org/10.1093/pan/mpw010">this paper</a>.</p>
 <div id="measuring-learning" class="section level3">
 <h3>Measuring Learning:</h3>
 <div id="estimand" class="section level4">
@@ -404,7 +404,7 @@ to replace Don’t Know responses with .03.</p></li>
 People either know a particular piece of information or they don’t. On
 an open-ended question, they may struggle to remember it but those kinds
 of concerns don’t apply to closed-ended questions where the task is
-simply to identify the correct answer. What does on occassion happen on
+simply to identify the correct answer. What does on occasion happen on
 closed-ended questions is that people have related cognitions. So for
 instance, asked to identify the prime minister of France, the
 respondents sometimes know that one of the options is the king of Sudan
@@ -429,7 +429,7 @@ learning adjusted for guessing using the standard correction.</p>
 </div>
 <div id="latent-class-correction-for-guessing" class="section level4">
 <h4>Latent Class Correction for Guessing</h4>
-<p>See the <a href="https://gsood.com/research/papers/guess.pdf">paper</a> for
+<p>See the <a href="https://doi.org/10.1093/pan/mpw010">paper</a> for
 details.</p>
 <hr />
 </div>
@@ -439,9 +439,9 @@ details.</p>
 <p>To get the current CRAN version:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;guess&quot;</span>)</span></code></pre></div>
 <p>To get the current development version from GitHub:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># install.packages(&quot;devtools&quot;)</span></span>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># install.packages(&quot;devtools&quot;) # nolint</span></span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">library</span>(devtools)</span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># devtools::install_github(&quot;soodoku/guess&quot;)</span></span></code></pre></div>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># devtools::install_github(&quot;soodoku/guess&quot;) # nolint</span></span></code></pre></div>
 </div>
 <div id="usage" class="section level3">
 <h3>Usage</h3>
@@ -470,106 +470,201 @@ all <code>Don&#39;t Know</code> responses as ‘d’.</li>
 <span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>lucky <span class="ot">&lt;-</span> <span class="fu">rep</span>(.<span class="dv">25</span>, <span class="dv">2</span>)</span>
 <span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a></span>
 <span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co"># Unadjusted Effect</span></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co"># Treating Don&#39;t Know as ignorance</span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="fu">colMeans</span>(<span class="fu">nona</span>(pst_test) <span class="sc">-</span> <span class="fu">nona</span>(pre_test))</span>
-<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a></span>
-<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co"># MCAR</span></span>
-<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="fu">colMeans</span>(pst_test <span class="sc">-</span> pre_test, <span class="at">na.rm =</span> T)</span>
-<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a></span>
-<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co"># Adjusted Effect</span></span>
-<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="fu">stnd_cor</span>(pre_test, pst_test, lucky)</span></code></pre></div>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co"># Treating missing responses as ignorance</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>pre_ignorance <span class="ot">&lt;-</span> <span class="fu">replace</span>(pre_test, <span class="fu">is.na</span>(pre_test), <span class="dv">0</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>pst_ignorance <span class="ot">&lt;-</span> <span class="fu">replace</span>(pst_test, <span class="fu">is.na</span>(pst_test), <span class="dv">0</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="fu">colMeans</span>(pst_ignorance <span class="sc">-</span> pre_ignorance)</span></code></pre></div>
+<pre><code>## item1 item2 
+##   0.4   0.2</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># MCAR</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">colMeans</span>(pst_test <span class="sc">-</span> pre_test, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre><code>## item1 item2 
+##  0.40  0.25</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Adjusted Effect</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">stnd_cor</span>(pre_test, pst_test, lucky)</span></code></pre></div>
+<pre><code>## $pre
+##     item1     item2 
+## 0.2000000 0.2666667 
+## 
+## $pst
+##     item1     item2 
+## 0.7333333 0.5333333 
+## 
+## $learn
+##     item1     item2 
+## 0.5333333 0.2666667</code></pre>
 </div>
 <div id="transition-matrix" class="section level4">
 <h4>Transition Matrix</h4>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Without Don&#39;t Know</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>pre_test_var <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>pst_test_var <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">transmat</span>(pre_test_var, pst_test_var))</span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co"># With Don&#39;t Know</span></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>pre_test_var <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="cn">NA</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>pst_test_var <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>)</span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">transmat</span>(pre_test_var, pst_test_var))</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Without Don&#39;t Know</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>pre_test_var <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>pst_test_var <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">count_transitions</span>(pre_test_var, pst_test_var)</span></code></pre></div>
+<pre><code>## x00 x01 x10 x11 
+##   2   2   0   3</code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># With Don&#39;t Know</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>pre_test_var <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="cn">NA</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>pst_test_var <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">count_transitions</span>(pre_test_var, pst_test_var)</span></code></pre></div>
+<pre><code>## x00 x01 x0d x10 x11 x1d xd0 xd1 xdd 
+##   1   1   1   0   2   1   1   2   0</code></pre>
 </div>
 <div id="adjusting-using-the-latent-class-model" class="section level4">
 <h4>Adjusting Using the Latent Class Model</h4>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Create example data for demonstration</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>nitems <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="co"># Number of knowledge questions</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>npeople <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="co"># Number of respondents</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co"># Generate simulated pre-test and post-test responses (0=incorrect, 1=correct)</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>pre_test <span class="ot">&lt;-</span> <span class="fu">replicate</span>(nitems, <span class="fu">rbinom</span>(npeople, <span class="dv">1</span>, <span class="fl">0.4</span>)) <span class="co"># 40% correct pre-test</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>post_test <span class="ot">&lt;-</span> <span class="fu">replicate</span>(nitems, <span class="fu">rbinom</span>(npeople, <span class="dv">1</span>, <span class="fl">0.6</span>)) <span class="co"># 60% correct post-test</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>transmatrix <span class="ot">&lt;-</span> <span class="fu">multi_transmat</span>(pre_test, post_test)</span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">lca_cor</span>(transmatrix)</span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="fu">round</span>(res<span class="sc">$</span>params[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">3</span>)</span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="fu">round</span>(res<span class="sc">$</span>learning[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">3</span>)</span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a></span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co"># LCA Correction with Don&#39;t Know responses</span></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co"># Generate data with Don&#39;t Know responses (coded as 2)</span></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>pre_test_dk <span class="ot">&lt;-</span> <span class="fu">replicate</span>(nitems, <span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>), npeople, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.35</span>, <span class="fl">0.15</span>)))</span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>post_test_dk <span class="ot">&lt;-</span> <span class="fu">replicate</span>(nitems, <span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>), npeople, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.45</span>, <span class="fl">0.15</span>)))</span>
-<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a></span>
-<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a>transmatrix <span class="ot">&lt;-</span> <span class="fu">multi_transmat</span>(pre_test_dk, post_test_dk, <span class="at">force9 =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a>res_dk <span class="ot">&lt;-</span> <span class="fu">lca_cor</span>(transmatrix)</span>
-<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a></span>
-<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="fu">round</span>(res_dk<span class="sc">$</span>params[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">3</span>)</span>
-<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a></span>
-<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="fu">round</span>(res_dk<span class="sc">$</span>learning[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Create example data for demonstration</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>nitems <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="co"># Number of knowledge questions</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>npeople <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="co"># Number of respondents</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co"># Generate simulated pre-test and post-test responses (0=incorrect, 1=correct)</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>pre_test <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">replicate</span>(nitems, <span class="fu">rbinom</span>(npeople, <span class="dv">1</span>, <span class="fl">0.4</span>)))</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>post_test <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">replicate</span>(nitems, <span class="fu">rbinom</span>(npeople, <span class="dv">1</span>, <span class="fl">0.6</span>)))</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="fu">names</span>(pre_test) <span class="ot">&lt;-</span> <span class="fu">names</span>(post_test) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;item&quot;</span>, <span class="fu">seq_len</span>(nitems))</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>transmatrix <span class="ot">&lt;-</span> <span class="fu">count_item_transitions</span>(pre_test, post_test)</span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">fit_item_lca_counts</span>(transmatrix)</span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="fu">round</span>(res<span class="sc">$</span>params[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##       item1 item2 item3 item4
+## gg     0.55 0.570 0.602 0.525
+## gk     0.45 0.385 0.364 0.475
+## kk     0.00 0.044 0.034 0.000
+## gamma  0.40 0.351 0.368 0.390</code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">round</span>(res<span class="sc">$</span>learning[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>## item1 item2 item3 item4 
+## 0.450 0.385 0.364 0.475</code></pre>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="co"># LCA Correction with Don&#39;t Know responses</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co"># Generate data with Don&#39;t Know responses (coded as &quot;d&quot;)</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>pre_test_dk <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">replicate</span>(</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  nitems, <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;0&quot;</span>, <span class="st">&quot;1&quot;</span>, <span class="st">&quot;d&quot;</span>), npeople, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.35</span>, <span class="fl">0.15</span>))</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>))</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>post_test_dk <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">replicate</span>(</span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>  nitems, <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;0&quot;</span>, <span class="st">&quot;1&quot;</span>, <span class="st">&quot;d&quot;</span>), npeople, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.45</span>, <span class="fl">0.15</span>))</span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>))</span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="fu">names</span>(pre_test_dk) <span class="ot">&lt;-</span> <span class="fu">names</span>(post_test_dk) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;item&quot;</span>, <span class="fu">seq_len</span>(nitems))</span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>transmatrix <span class="ot">&lt;-</span> <span class="fu">count_item_transitions</span>(pre_test_dk, post_test_dk)</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>res_dk <span class="ot">&lt;-</span> <span class="fu">fit_item_lca_counts</span>(transmatrix)</span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="fu">round</span>(res_dk<span class="sc">$</span>params[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##       item1 item2 item3 item4
+## gg    0.672 0.514 0.410 0.692
+## gk    0.038 0.174 0.236 0.048
+## gd    0.130 0.090 0.130 0.100
+## kk    0.000 0.081 0.014 0.000
+## dg    0.050 0.110 0.117 0.099
+## dk    0.090 0.000 0.063 0.031
+## dd    0.020 0.030 0.030 0.030
+## gamma 0.405 0.358 0.317 0.393</code></pre>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">round</span>(res_dk<span class="sc">$</span>learning[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>## item1 item2 item3 item4 
+## 0.128 0.174 0.299 0.079</code></pre>
 </div>
 <div id="adjust-by-groups" class="section level4">
 <h4>Adjust by Groups</h4>
 <p>Account for propensity to guess and item level attribute that a guess
 would be lucky.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>pre_test_var <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">pre =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="cn">NA</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">0</span>, <span class="dv">0</span>))</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>pst_test_var <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">pst =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="cn">NA</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>grp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">10</span>), <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">10</span>))</span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="fu">group_adj</span>(pre_test_var, pst_test_var, <span class="at">gamma =</span> <span class="dv">0</span>, <span class="at">dk =</span> <span class="dv">0</span>)<span class="sc">$</span>learn</span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="fu">group_adj</span>(pre_test_var, pst_test_var, <span class="at">gamma =</span> .<span class="dv">25</span>, <span class="at">dk =</span> <span class="dv">0</span>)<span class="sc">$</span>learn</span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="fu">stnd_cor</span>(pre_test_var, pst_test_var, <span class="at">lucky =</span> .<span class="dv">25</span>)<span class="sc">$</span>learn</span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>grp0_raw <span class="ot">&lt;-</span> <span class="fu">group_adj</span>(<span class="fu">subset</span>(pre_test_var, grp <span class="sc">==</span> <span class="dv">0</span>), <span class="fu">subset</span>(pst_test_var, grp <span class="sc">==</span> <span class="dv">0</span>), <span class="at">gamma =</span> <span class="dv">0</span>, <span class="at">dk =</span> <span class="dv">0</span>)<span class="sc">$</span>learn</span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>grp1_raw <span class="ot">&lt;-</span> <span class="fu">group_adj</span>(<span class="fu">subset</span>(pre_test_var, grp <span class="sc">==</span> <span class="dv">1</span>), <span class="fu">subset</span>(pst_test_var, grp <span class="sc">==</span> <span class="dv">1</span>), <span class="at">gamma =</span> <span class="dv">0</span>, <span class="at">dk =</span> <span class="dv">0</span>)<span class="sc">$</span>learn</span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>grp0_adj <span class="ot">&lt;-</span> <span class="fu">group_adj</span>(<span class="fu">subset</span>(pre_test_var, grp <span class="sc">==</span> <span class="dv">0</span>), <span class="fu">subset</span>(pst_test_var, grp <span class="sc">==</span> <span class="dv">0</span>), <span class="at">gamma =</span> .<span class="dv">25</span>, <span class="at">dk =</span> <span class="dv">0</span>)<span class="sc">$</span>learn</span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>grp1_adj <span class="ot">&lt;-</span> <span class="fu">group_adj</span>(<span class="fu">subset</span>(pre_test_var, grp <span class="sc">==</span> <span class="dv">1</span>), <span class="fu">subset</span>(pst_test_var, grp <span class="sc">==</span> <span class="dv">1</span>), <span class="at">gamma =</span> .<span class="dv">25</span>, <span class="at">dk =</span> <span class="dv">0</span>)<span class="sc">$</span>learn</span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a></span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>grp0_raw <span class="sc">-</span> grp1_raw</span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>grp0_adj <span class="sc">-</span> grp1_adj</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>pre_test_var <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="at">item =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="cn">NA</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>)</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>pst_test_var <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="at">item =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="cn">NA</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="st">&quot;d&quot;</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>)</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>grp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">10</span>), <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">10</span>))</span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a><span class="fu">group_adj</span>(</span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a>  pre_test_var, pst_test_var,</span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a>  <span class="at">guessing_probability =</span> <span class="dv">0</span>, <span class="at">knowledge_given_dont_know =</span> <span class="dv">0</span></span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a>)<span class="sc">$</span>mean_learning</span></code></pre></div>
+<pre><code>## item 
+##  0.2</code></pre>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">group_adj</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  pre_test_var, pst_test_var,</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="at">guessing_probability =</span> .<span class="dv">25</span>, <span class="at">knowledge_given_dont_know =</span> <span class="dv">0</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>)<span class="sc">$</span>mean_learning</span></code></pre></div>
+<pre><code>## item 
+## 0.25</code></pre>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">stnd_cor</span>(pre_test_var, pst_test_var, <span class="at">guessing_probability =</span> .<span class="dv">25</span>)<span class="sc">$</span>learn</span></code></pre></div>
+<pre><code>## item 
+## 0.25</code></pre>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>grp0_raw <span class="ot">&lt;-</span> <span class="fu">group_adj</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>  <span class="fu">subset</span>(pre_test_var, grp <span class="sc">==</span> <span class="dv">0</span>), <span class="fu">subset</span>(pst_test_var, grp <span class="sc">==</span> <span class="dv">0</span>),</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>  <span class="at">guessing_probability =</span> <span class="dv">0</span>, <span class="at">knowledge_given_dont_know =</span> <span class="dv">0</span></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>)<span class="sc">$</span>mean_learning</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>grp1_raw <span class="ot">&lt;-</span> <span class="fu">group_adj</span>(</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>  <span class="fu">subset</span>(pre_test_var, grp <span class="sc">==</span> <span class="dv">1</span>), <span class="fu">subset</span>(pst_test_var, grp <span class="sc">==</span> <span class="dv">1</span>),</span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a>  <span class="at">guessing_probability =</span> <span class="dv">0</span>, <span class="at">knowledge_given_dont_know =</span> <span class="dv">0</span></span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a>)<span class="sc">$</span>mean_learning</span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a></span>
+<span id="cb27-10"><a href="#cb27-10" tabindex="-1"></a>grp0_adj <span class="ot">&lt;-</span> <span class="fu">group_adj</span>(</span>
+<span id="cb27-11"><a href="#cb27-11" tabindex="-1"></a>  <span class="fu">subset</span>(pre_test_var, grp <span class="sc">==</span> <span class="dv">0</span>), <span class="fu">subset</span>(pst_test_var, grp <span class="sc">==</span> <span class="dv">0</span>),</span>
+<span id="cb27-12"><a href="#cb27-12" tabindex="-1"></a>  <span class="at">guessing_probability =</span> .<span class="dv">25</span>, <span class="at">knowledge_given_dont_know =</span> <span class="dv">0</span></span>
+<span id="cb27-13"><a href="#cb27-13" tabindex="-1"></a>)<span class="sc">$</span>mean_learning</span>
+<span id="cb27-14"><a href="#cb27-14" tabindex="-1"></a>grp1_adj <span class="ot">&lt;-</span> <span class="fu">group_adj</span>(</span>
+<span id="cb27-15"><a href="#cb27-15" tabindex="-1"></a>  <span class="fu">subset</span>(pre_test_var, grp <span class="sc">==</span> <span class="dv">1</span>), <span class="fu">subset</span>(pst_test_var, grp <span class="sc">==</span> <span class="dv">1</span>),</span>
+<span id="cb27-16"><a href="#cb27-16" tabindex="-1"></a>  <span class="at">guessing_probability =</span> .<span class="dv">25</span>, <span class="at">knowledge_given_dont_know =</span> <span class="dv">0</span></span>
+<span id="cb27-17"><a href="#cb27-17" tabindex="-1"></a>)<span class="sc">$</span>mean_learning</span>
+<span id="cb27-18"><a href="#cb27-18" tabindex="-1"></a></span>
+<span id="cb27-19"><a href="#cb27-19" tabindex="-1"></a>grp0_raw <span class="sc">-</span> grp1_raw</span></code></pre></div>
+<pre><code>## item 
+##  0.2</code></pre>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>grp0_adj <span class="sc">-</span> grp1_adj</span></code></pre></div>
+<pre><code>##      item 
+## 0.2333333</code></pre>
 </div>
 <div id="standard-errors" class="section level4">
 <h4>Standard Errors</h4>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Raw</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co"># Generate some data without DK</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>pre_test <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">item1 =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">item2 =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>pst_test <span class="ot">&lt;-</span> pre_test <span class="sc">+</span> <span class="fu">cbind</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>diff <span class="ot">&lt;-</span> pst_test <span class="sc">-</span> pre_test</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>stnd_err <span class="ot">&lt;-</span> <span class="fu">sapply</span>(diff, <span class="cf">function</span>(x) <span class="fu">sqrt</span>(<span class="fu">var</span>(x, <span class="at">na.rm =</span> T) <span class="sc">/</span> <span class="fu">length</span>(x)))</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co"># Bootstrapped s.e.</span></span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a></span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co"># LCA model</span></span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>lca_stnd_err <span class="ot">&lt;-</span> <span class="fu">lca_se</span>(pre_test, post_test, <span class="dv">10</span>)</span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="fu">sapply</span>(lca_stnd_err, <span class="cf">function</span>(x) <span class="fu">round</span>(<span class="fu">head</span>(x, <span class="dv">1</span>), <span class="dv">3</span>))</span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a></span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>lca_dk_stnd_err <span class="ot">&lt;-</span> <span class="fu">lca_se</span>(pre_test_dk, post_test_dk, <span class="dv">10</span>)</span>
-<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="fu">sapply</span>(lca_dk_stnd_err, <span class="cf">function</span>(x) <span class="fu">round</span>(<span class="fu">head</span>(x, <span class="dv">1</span>), <span class="dv">3</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="co"># Raw: standard error of the mean pre/post difference</span></span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>change <span class="ot">&lt;-</span> post_test <span class="sc">-</span> pre_test</span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a><span class="fu">sapply</span>(change, <span class="cf">function</span>(x) <span class="fu">sd</span>(x) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">length</span>(x)))</span></code></pre></div>
+<pre><code>##      item1      item2      item3      item4      item5      item6      item7 
+## 0.06942040 0.06723245 0.06794977 0.07005770 0.06614187 0.07086051 0.06256310 
+##      item8      item9     item10 
+## 0.07109533 0.06624107 0.06337319</code></pre>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="co"># LCA model, bootstrapped over respondents</span></span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>lca_stnd_err <span class="ot">&lt;-</span> <span class="fu">lca_se</span>(pre_test, post_test, <span class="at">n_resamples =</span> <span class="dv">10</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a><span class="fu">round</span>(lca_stnd_err<span class="sc">$</span>learning_standard_error, <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##     item1 item2 item3 item4 item5 item6 item7 item8 item9 item10 aggregate
+## lca 0.118 0.103 0.074 0.076 0.099 0.116 0.056 0.109 0.098  0.082     0.041</code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>lca_dk_stnd_err <span class="ot">&lt;-</span> <span class="fu">lca_se</span>(pre_test_dk, post_test_dk, <span class="at">n_resamples =</span> <span class="dv">10</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a><span class="fu">round</span>(lca_dk_stnd_err<span class="sc">$</span>learning_standard_error, <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##     item1 item2 item3 item4 item5 item6 item7 item8 item9 item10 aggregate
+## lca 0.061 0.101 0.057 0.058 0.095 0.048  0.08 0.059 0.081  0.088     0.033</code></pre>
+<p>The last column of <code>learning_standard_error</code> is the
+standard error of the aggregate estimate, which pools transitions across
+items.</p>
 </div>
 <div id="fit" class="section level4">
 <h4>Fit</h4>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_nodk</span>(pre_test, post_test, res<span class="sc">$</span>params[<span class="st">&quot;gamma&quot;</span>, ], res<span class="sc">$</span>params[<span class="fu">c</span>(<span class="st">&quot;gg&quot;</span>, <span class="st">&quot;gk&quot;</span>, <span class="st">&quot;kk&quot;</span>), ])</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">print</span>(fit[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>])</span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_dk</span>(pre_test_dk, post_test_dk, res_dk<span class="sc">$</span>params[<span class="st">&quot;gamma&quot;</span>, ], res_dk<span class="sc">$</span>params[<span class="fu">c</span>(<span class="st">&quot;gg&quot;</span>, <span class="st">&quot;gk&quot;</span>, <span class="st">&quot;gd&quot;</span>, <span class="st">&quot;kk&quot;</span>, <span class="st">&quot;dg&quot;</span>, <span class="st">&quot;dk&quot;</span>, <span class="st">&quot;dd&quot;</span>), ], <span class="at">force9 =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">print</span>(fit[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>])</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">assess_item_lca_fit</span>(res, pre_test, post_test)</span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a><span class="fu">print</span>(fit<span class="sc">$</span>statistics)</span></code></pre></div>
+<pre><code>##        statistic df p_value n_observations
+## item1         NA  0      NA            100
+## item2         NA  0      NA            100
+## item3         NA  0      NA            100
+## item4         NA  0      NA            100
+## item5         NA  0      NA            100
+## item6         NA  0      NA            100
+## item7         NA  0      NA            100
+## item8         NA  0      NA            100
+## item9         NA  0      NA            100
+## item10        NA  0      NA            100</code></pre>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">assess_item_lca_fit</span>(res_dk, pre_test_dk, post_test_dk)</span>
+<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" tabindex="-1"></a><span class="fu">print</span>(fit<span class="sc">$</span>statistics)</span></code></pre></div>
+<pre><code>##         statistic df    p_value n_observations
+## item1  0.56262030  1 0.45320641            100
+## item2  1.69887946  1 0.19243458            100
+## item3  0.65478212  1 0.41840812            100
+## item4  1.57219278  1 0.20988885            100
+## item5  0.13750940  1 0.71076967            100
+## item6  0.54400369  1 0.46077819            100
+## item7  0.02855475  1 0.86581119            100
+## item8  4.24012100  1 0.03947935            100
+## item9  3.85346375  1 0.04964337            100
+## item10 2.77290922  1 0.09587177            100</code></pre>
 </div>
 <div id="model-criticism-perplexity-and-cross-validation" class="section level4">
 <h4>Model Criticism: Perplexity and Cross-Validation</h4>
@@ -586,77 +681,69 @@ estimates, helping detect overfitting.</p>
 with aggregated transition matrices, split by items -
 <code>*_individuals</code>: Work with individual-level data, split by
 individuals</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Generate data</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>nitems <span class="ot">&lt;-</span> <span class="dv">10</span></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>npeople <span class="ot">&lt;-</span> <span class="dv">200</span></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>pre_test <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">replicate</span>(nitems, <span class="fu">rbinom</span>(npeople, <span class="dv">1</span>, <span class="fl">0.4</span>)))</span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>post_test <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">replicate</span>(nitems, <span class="fu">pmin</span>(<span class="dv">1</span>, pre_test <span class="sc">+</span></span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  <span class="fu">replicate</span>(nitems, <span class="fu">rbinom</span>(npeople, <span class="dv">1</span>, <span class="fl">0.25</span>)))))</span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="fu">names</span>(pre_test) <span class="ot">&lt;-</span> <span class="fu">names</span>(post_test) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;item&quot;</span>, <span class="dv">1</span><span class="sc">:</span>nitems)</span>
-<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a></span>
-<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co"># Fit model using convenience wrapper</span></span>
-<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">item_lca_fit</span>(pre_test, post_test)</span>
-<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a></span>
-<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co"># Or equivalently:</span></span>
-<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co"># transmatrix &lt;- multi_transmat(pre_test, post_test)</span></span>
-<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co"># fit &lt;- lca_cor(transmatrix)</span></span></code></pre></div>
-<div id="perplexity-from-aggregated-data-items" class="section level5">
-<h5>Perplexity from aggregated data (items)</h5>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>transmatrix <span class="ot">&lt;-</span> <span class="fu">multi_transmat</span>(pre_test, post_test)</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co"># Overall perplexity</span></span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="fu">perplexity_items</span>(fit, transmatrix)</span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a></span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co"># Per-item perplexity</span></span>
-<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>nitems, <span class="cf">function</span>(i) <span class="fu">perplexity_items</span>(fit, transmatrix, <span class="at">item =</span> i))</span></code></pre></div>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" tabindex="-1"></a><span class="co"># Generate data</span></span>
+<span id="cb41-2"><a href="#cb41-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb41-3"><a href="#cb41-3" tabindex="-1"></a>nitems <span class="ot">&lt;-</span> <span class="dv">10</span></span>
+<span id="cb41-4"><a href="#cb41-4" tabindex="-1"></a>npeople <span class="ot">&lt;-</span> <span class="dv">200</span></span>
+<span id="cb41-5"><a href="#cb41-5" tabindex="-1"></a></span>
+<span id="cb41-6"><a href="#cb41-6" tabindex="-1"></a>pre_test <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">replicate</span>(nitems, <span class="fu">rbinom</span>(npeople, <span class="dv">1</span>, <span class="fl">0.4</span>)))</span>
+<span id="cb41-7"><a href="#cb41-7" tabindex="-1"></a>post_test <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(</span>
+<span id="cb41-8"><a href="#cb41-8" tabindex="-1"></a>  <span class="fu">pmin</span>(<span class="fu">as.matrix</span>(pre_test) <span class="sc">+</span> <span class="fu">replicate</span>(nitems, <span class="fu">rbinom</span>(npeople, <span class="dv">1</span>, <span class="fl">0.25</span>)), <span class="dv">1</span>)</span>
+<span id="cb41-9"><a href="#cb41-9" tabindex="-1"></a>)</span>
+<span id="cb41-10"><a href="#cb41-10" tabindex="-1"></a><span class="fu">names</span>(pre_test) <span class="ot">&lt;-</span> <span class="fu">names</span>(post_test) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;item&quot;</span>, <span class="dv">1</span><span class="sc">:</span>nitems)</span>
+<span id="cb41-11"><a href="#cb41-11" tabindex="-1"></a></span>
+<span id="cb41-12"><a href="#cb41-12" tabindex="-1"></a><span class="co"># Fit model using convenience wrapper</span></span>
+<span id="cb41-13"><a href="#cb41-13" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_item_lca</span>(pre_test, post_test)</span>
+<span id="cb41-14"><a href="#cb41-14" tabindex="-1"></a></span>
+<span id="cb41-15"><a href="#cb41-15" tabindex="-1"></a><span class="co"># Or equivalently:</span></span>
+<span id="cb41-16"><a href="#cb41-16" tabindex="-1"></a><span class="co"># transmatrix &lt;- count_item_transitions(pre_test, post_test) # nolint</span></span>
+<span id="cb41-17"><a href="#cb41-17" tabindex="-1"></a><span class="co"># fit &lt;- fit_item_lca_counts(transmatrix) # nolint</span></span></code></pre></div>
+<div id="scores-from-aggregated-item-data" class="section level5">
+<h5>Scores from aggregated item data</h5>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a>transmatrix <span class="ot">&lt;-</span> <span class="fu">count_item_transitions</span>(pre_test, post_test)</span>
+<span id="cb42-2"><a href="#cb42-2" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="fu">score_item_lca</span>(fit, transmatrix)</span>
+<span id="cb42-3"><a href="#cb42-3" tabindex="-1"></a></span>
+<span id="cb42-4"><a href="#cb42-4" tabindex="-1"></a>score<span class="sc">$</span>perplexity</span></code></pre></div>
+<pre><code>## [1] 2.771211</code></pre>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a>score<span class="sc">$</span>item_scores</span></code></pre></div>
+<pre><code>##        log_likelihood n_observations mean_log_likelihood perplexity
+## item1       -195.1970            200          -0.9759851   2.653780
+## item2       -209.8447            200          -1.0492234   2.855433
+## item3       -204.1951            200          -1.0209756   2.775902
+## item4       -204.9668            200          -1.0248340   2.786633
+## item5       -203.1894            200          -1.0159470   2.761978
+## item6       -209.0896            200          -1.0454479   2.844672
+## item7       -208.6109            200          -1.0430543   2.837872
+## item8       -206.6019            200          -1.0330096   2.809509
+## item9       -209.0896            200          -1.0454479   2.844672
+## item10      -187.7836            200          -0.9389178   2.557212</code></pre>
 </div>
-<div id="perplexity-from-individual-data" class="section level5">
-<h5>Perplexity from individual data</h5>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Overall perplexity (averaged across individuals)</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">perplexity_individuals</span>(fit, pre_test, post_test)</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co"># Per-individual perplexity (identify poorly-fit respondents)</span></span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>ind_ppl <span class="ot">&lt;-</span> <span class="fu">perplexity_individuals</span>(fit, pre_test, post_test, <span class="at">per_individual =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="fu">hist</span>(ind_ppl, <span class="at">main =</span> <span class="st">&quot;Distribution of Individual Perplexity&quot;</span>)</span></code></pre></div>
-</div>
-<div id="cross-validation-over-items" class="section level5">
-<h5>Cross-validation over items</h5>
-<p>Useful when you have many items and want to assess generalization to
-new items.</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>transmatrix <span class="ot">&lt;-</span> <span class="fu">multi_transmat</span>(pre_test, post_test)</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>cv_result <span class="ot">&lt;-</span> <span class="fu">cv_items</span>(transmatrix, <span class="at">k =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a></span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>cv_result<span class="sc">$</span>perplexity <span class="co"># Held-out perplexity</span></span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>cv_result<span class="sc">$</span>se <span class="co"># Standard error across folds</span></span>
-<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>cv_result<span class="sc">$</span>fold_results <span class="co"># Per-fold details</span></span></code></pre></div>
+<div id="scoring-individual-data" class="section level5">
+<h5>Scoring individual data</h5>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a>individual_score <span class="ot">&lt;-</span> <span class="fu">score_individual_lca</span>(fit, pre_test, post_test)</span>
+<span id="cb46-2"><a href="#cb46-2" tabindex="-1"></a></span>
+<span id="cb46-3"><a href="#cb46-3" tabindex="-1"></a>individual_score<span class="sc">$</span>perplexity</span></code></pre></div>
+<pre><code>## [1] 2.771211</code></pre>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a><span class="fu">hist</span>(</span>
+<span id="cb48-2"><a href="#cb48-2" tabindex="-1"></a>  individual_score<span class="sc">$</span>individual_scores<span class="sc">$</span>perplexity,</span>
+<span id="cb48-3"><a href="#cb48-3" tabindex="-1"></a>  <span class="at">main =</span> <span class="st">&quot;Distribution of Individual Perplexity&quot;</span></span>
+<span id="cb48-4"><a href="#cb48-4" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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WxIvzzfffGOuvvpq06BBA3251q677mpq1qypG+KgJPv162d++eWXxOVihkSACGSHQKQF5Ni1aNHC4HfHHXeoRQTlA2sIb9eDRXTxxRebfffd10UvteOyZcvM0UcfrQ+CdunSRfehwPLBg6Fr1641S5cuNRMmTDATJ040L7/8stl7771LTRYyJgJEoGQIxFZALpvly5eb+fPnm/fff9+sX7/eHHbYYebtt9/WV1hcd9115qabbnJRS+WIV4DC8nnppZdMuinF0KFDzYknnmjg8xgyZEipyEGmRIAIlByByCkYsoCPBdvkjzzySIPXVeC8Xbt25qOPPjLvvPOOmTt3rhk/fry5+eabVTGVXKz0HBYsWGCwMpRO+SAl3lEM62z69OnpGfEOESACeUcg0gJ6/fXXTfv27VXQU045xUyePFmti222SU160kknaZzvvvuuVAt11FFHmTfffNP07t07Yz54sRh8VSQiQAQKF4FULRIiZ+XKlc2wYcMiV75gkUD5wCFcmoSnr1u1amVWrVqlMsHHAwc09sk4HxBevj5t2jSdppWmLORNBIhAyRCInILB8Xz55ZebmTNnmiVLlni54WsIn376qXcNi2i33XYr9bcENm/e3Hz44Yfmt99+071JsIiwTN2oUSNzxBFHmLPPPtts2LDBzJgxw7Rp08aTjydEgAgUHgKRFhBExlcUXnvtNfPqq6/qqhP23nzwwQfmgAMOMLfffru54oorEi0Z/FBY4YISglMcK1+///67qVOnjsG3qmARFZeweoYl/ij6+uuvzWeffWZatmwZFZX3iQARSINApALC9n34geBwdt9/wpI3/DB4efs111yj34bK1cfu0sgZGow8oYzwA8HywTSsJAoIyjbOju/OnTvralyoYAwkAkQgFgKRCgiWBqZhTvn4uWL/D6ZnsEKcEvDfT/ocj4xceeWVumpX3LyrVKli8IsivIQrH0o3Si7eJwJlCYFIBYTNhVhqX7FihalXr15K2aZOnarO3yRXmzDl++qrr1LkcBeLFy9WK+jSSy/VoEMOOcT06tXL3eaRCBCBAkMgUgHBx1G7dm39pvjgwYPVEtq0aZM+mjFw4EDTtWtXs8MOOyRWrPfee8889dRTZueddy6yzP7jjz/qoyHwV4Ey7RVKTGBmRASIQFoEIhUQphpz5swxJ598sm4+9HOCH+See+7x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m1kRASKQigAVUCoevCICRCBBBKiAEgSbWREBIpCKABVQKh68IgJEIEEEqIASBJtZEQEikIoAFVAqHrwiAkQgQQSogBIEm1kRASKQigAVUCoevCICRCBBBKiAEgSbWREBIpCKABVQKh68IgJEIEEEqIASBJtZEQEikIoAFVAqHrwiAkQgQQSogBIEm1kRASKQigAVUCoevCICRCBBBKiAEgSbWREBIpCKABVQKh68IgJEIEEEqIASBDvprOQb5ubggw828mnkpLNmfgWGwJYtW8ytt95qLrvsMvPrr78WjHSeAqpevboKWFLJ5Dvk5r777lM2M2fONJUqVTJLliyJxTaODH7+sZjGiHTuueea1q1bx4hZNqK89dZb5oADDjBHHXWU+eSTT0yDBg3MySefbOSb5FqAbOslXamfffZZrd81a9ZolDj153jFkSHI36Ut6VG+TW9GjRpVUjZlJv3w4cPN7rvvbm6++Wbz0EMPmd12283cfffdBSG/p4DQCQ866KCcClWnTh3Ts2dPU6VKlVh8S0OGWBmXs0jnnHOOqVWrlvn888/NfvvtZ9555x3z0ksvmSeeeEJLmm29xIUnm/orLRniylpR4r377rvm6quvNldeeaUaBtddd53p37+/ufbaa80PP/yQdxi2cRKMHj3anebs2LRpU/Pwww/H5lcaMsTOvJxEXLFihVm6dKkZNmyYKiEUq3nz5ubGG2/0TO9s6yUuNNnUX2nJEFfWihLv9ddfN9tvv73p16+fmTRpktlqq61UGbl2goEqn+RZQMcdd5x57LHHVJa5c+eaI444wnzxxRemY8eOBqZ1s2bNtAB+YZctW2Z69eplateubQ499FAzY8YM/23z9ttvmxYtWqgPApq3W7duKfdxceGFF6qGxrlfBlxH8X/ttdeUv5sCIA3o8MMPN88888z/Xcg/gD/66KNNjRo1VNaTTjrJfPrpp9794pzcc889pkmTJmbHHXdUP8vIkSNT2Pz888/m8ssvVwukUaNGOuL4fTGrVq1S63CPPfZQRXH66aenTFVnz56tUyhMVerWrWvatGlj1q5dq3lAqUOpwLJEWV944QUvb9QVpqnBaS9GwT59+mg8f70g4KabbjKonyeffFL57rzzzubEE09U/D3GcjJ16lRzwgknmJo1axrIizL4ydXfb7/9plPa//3f//Xf1hEX7QHWWFAGRIzif+SRR5rx48en8MRIftFFF3lhyPuaa65Rax5107hxY3PFFVeYjRs3enGyPVm/fr3WFdo52hDKCfn9NG/ePHPWWWfp9Ab30T7clBfxUJ+ow2rVqhm0B9QHZHV0ww03mMGDB2v4rrvu6vWJDRs2mEsuuUSn0bvssovp1KmTWb58uUumx0xtEWng8/n222+9NMDlwQcf1LaDQNT/P//5T3PXXXepbHvvvbcqLOTtp48++sh06NBBMXBt+vfff/eihJUBugR1DnzgEoA8Z599tpk/f/7/pbN/kQBj/+d//kevpk+fbsV3Yxs2bGjFrLYirJWGrmHSsDXO5s2brTC24muw0iiszKmtMLfC1d57770aRxSSXn/55ZdWFIKef/XVV3/laK00YCudxUrD1zC/DHH4P/fcc8pTwPV44kS0vB0zZoyGTZgwQeNII7U4HzRokJU5sN1///29NN27d7eioLzrqBPp8MpTGrqFDGLe6rUoBk36xx9/2FNPPdWK4rAIk3m33Weffax0Wr0vDU9x23PPPa10UvvUU09ZUeBWlIdduXKlxpkyZYpiU79+fdu1a1flhxsyn9dwaex24sSJ9h//+IfWi/hLNB3+RMFaaWRanzJweOHuxF8vCJNBwMqUyNarV89KJ7B33HGHRV0cdthhLoldsGCBlZHUnnfeeVpmUWZWfCla7tWrV2s8f/116dJF24zHQE7QLnbYYQcrHdoGZYjDf9ttt7XSSfwsLXCQju2F4RrtEG356aeftjJAqozXX3+9FyeMj3cz5ARlBjZi4WldHXvssXa77bazMvBpbLE4rVgSVpS2RT2gjSEPmfLq/ffff1/rTPxwen/EiBG2atWqFteOzj//fCuDkbYZmULb2267zYoCsy1bttTyyAChfQjtFHnJYKRJo9ri119/bWVAsfvuu68VRWZvueUWl6V3RP2j7YnisZMnT9b+LMrWQiZH4kvUupOBT9usKD0rythCVkdhZYAugU4Qpart6uWXX7Zi1CiewM+4xP7G4xI5hYQ4onWV0f33369JcNxmm2003PF4/PHHNU6YAhItrI0aHcgRCrHTTjtZ0bQa5JchDv84CggdFA3DT6gEgPLjjz9qcLYKSObQqlD8PK+66io7duxYDRKLS/m/9957XhQAD6Uglpc2ZChJnDtCpxTLwkJRgqCAIKOMTi6KyguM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" /><!-- --></p>
 </div>
 <div id="cross-validation-over-individuals" class="section level5">
 <h5>Cross-validation over individuals</h5>
 <p>Useful when you want to assess generalization to new respondents.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>cv_result <span class="ot">&lt;-</span> <span class="fu">cv_individuals</span>(pre_test, post_test, <span class="at">k =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>cv_result<span class="sc">$</span>perplexity <span class="co"># Held-out perplexity</span></span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>cv_result<span class="sc">$</span>se <span class="co"># Standard error across folds</span></span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>cv_result<span class="sc">$</span>fold_results <span class="co"># Per-fold details</span></span></code></pre></div>
-</div>
-<div id="model-comparison" class="section level5">
-<h5>Model comparison</h5>
-<p>Use perplexity to compare different model specifications or parameter
-settings.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># True parameters (if known from simulation)</span></span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>true_params <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.3</span>, <span class="fl">0.3</span>, <span class="fl">0.25</span>)</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co"># Misspecified parameters</span></span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>bad_params <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">0.8</span>, <span class="fl">0.5</span>)</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a></span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>transmatrix <span class="ot">&lt;-</span> <span class="fu">multi_transmat</span>(pre_test, post_test)</span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a></span>
-<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co"># Compare: lower perplexity = better fit</span></span>
-<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="fu">perplexity_items</span>(true_params, transmatrix)</span>
-<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="fu">perplexity_items</span>(bad_params, transmatrix)</span>
-<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="fu">perplexity_items</span>(fit, transmatrix) <span class="co"># Fitted model should be close to true</span></span></code></pre></div>
+<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" tabindex="-1"></a>cv_result <span class="ot">&lt;-</span> <span class="fu">cv_individual_lca</span>(pre_test, post_test, <span class="at">k =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb49-2"><a href="#cb49-2" tabindex="-1"></a></span>
+<span id="cb49-3"><a href="#cb49-3" tabindex="-1"></a>cv_result<span class="sc">$</span>perplexity <span class="co"># Held-out perplexity</span></span></code></pre></div>
+<pre><code>## [1] 2.815828</code></pre>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" tabindex="-1"></a>cv_result<span class="sc">$</span>fold_results <span class="co"># Per-fold details</span></span></code></pre></div>
+<pre><code>##   fold train_n test_n  train_ll   test_ll test_obs test_ll_per_obs
+## 1    1     160     40 -1645.315 -396.2255      400      -0.9905637
+## 2    2     160     40 -1624.361 -417.8041      400      -1.0445103
+## 3    3     160     40 -1624.870 -417.2485      400      -1.0431212
+## 4    4     160     40 -1615.723 -427.8618      400      -1.0696546
+## 5    5     160     40 -1629.882 -411.3726      400      -1.0284314</code></pre>
 </div>
 </div>
 <div id="simulation-and-parameter-recovery-validation" class="section level4">
@@ -666,180 +753,208 @@ parameters, useful for validating the estimation procedure and
 understanding model behavior.</p>
 <div id="basic-simulation-no-dk-model" class="section level5">
 <h5>Basic simulation (No-DK model)</h5>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Simulate data with known learning rate of 30%</span></span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">simulate_lca</span>(</span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">n =</span> <span class="dv">500</span>, <span class="co"># 500 individuals</span></span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="at">n_items =</span> <span class="dv">2</span>, <span class="co"># 2 test items</span></span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="at">gg =</span> <span class="fl">0.35</span>, <span class="co"># 35% in guess-&gt;guess (stable ignorance)</span></span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="co"># 30% in guess-&gt;know (LEARNED)</span></span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>  <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="co"># 35% in know-&gt;know (stable knowledge)</span></span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>  <span class="at">gamma =</span> <span class="fl">0.25</span>, <span class="co"># 25% chance of guessing correctly</span></span>
-<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span></span>
-<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>)</span>
-<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a></span>
-<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co"># Fit model and check recovery</span></span>
-<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">item_lca_fit</span>(sim<span class="sc">$</span>pre, sim<span class="sc">$</span>post)</span>
-<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a>fit<span class="sc">$</span>params[<span class="st">&quot;gk&quot;</span>, ] <span class="co"># Should be close to 0.30 (true learning rate)</span></span></code></pre></div>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" tabindex="-1"></a><span class="co"># Simulate data with known learning rate of 30%</span></span>
+<span id="cb53-2"><a href="#cb53-2" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">simulate_lca</span>(</span>
+<span id="cb53-3"><a href="#cb53-3" tabindex="-1"></a>  <span class="at">n =</span> <span class="dv">500</span>, <span class="co"># 500 individuals</span></span>
+<span id="cb53-4"><a href="#cb53-4" tabindex="-1"></a>  <span class="at">n_items =</span> <span class="dv">2</span>, <span class="co"># 2 test items</span></span>
+<span id="cb53-5"><a href="#cb53-5" tabindex="-1"></a>  <span class="at">gg =</span> <span class="fl">0.35</span>, <span class="co"># 35% in guess-&gt;guess (stable ignorance)</span></span>
+<span id="cb53-6"><a href="#cb53-6" tabindex="-1"></a>  <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="co"># 30% in guess-&gt;know (LEARNED)</span></span>
+<span id="cb53-7"><a href="#cb53-7" tabindex="-1"></a>  <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="co"># 35% in know-&gt;know (stable knowledge)</span></span>
+<span id="cb53-8"><a href="#cb53-8" tabindex="-1"></a>  <span class="at">gamma =</span> <span class="fl">0.25</span>, <span class="co"># 25% chance of guessing correctly</span></span>
+<span id="cb53-9"><a href="#cb53-9" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span></span>
+<span id="cb53-10"><a href="#cb53-10" tabindex="-1"></a>)</span>
+<span id="cb53-11"><a href="#cb53-11" tabindex="-1"></a></span>
+<span id="cb53-12"><a href="#cb53-12" tabindex="-1"></a><span class="co"># Fit model and check recovery</span></span>
+<span id="cb53-13"><a href="#cb53-13" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_item_lca</span>(sim<span class="sc">$</span>pre, sim<span class="sc">$</span>post)</span>
+<span id="cb53-14"><a href="#cb53-14" tabindex="-1"></a>fit<span class="sc">$</span>params[<span class="st">&quot;gk&quot;</span>, ] <span class="co"># Should be close to 0.30 (true learning rate)</span></span></code></pre></div>
+<pre><code>##     item1     item2 
+## 0.2746930 0.2901333</code></pre>
 </div>
 <div id="simulation-with-dont-know-responses" class="section level5">
 <h5>Simulation with Don’t Know responses</h5>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># Simulate DK data with known parameters</span></span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>sim_dk <span class="ot">&lt;-</span> <span class="fu">simulate_lca_dk</span>(</span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="at">n =</span> <span class="dv">500</span>,</span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="at">n_items =</span> <span class="dv">1</span>,</span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="at">gg =</span> <span class="fl">0.25</span>, <span class="at">gk =</span> <span class="fl">0.15</span>, <span class="at">gd =</span> <span class="fl">0.10</span>,</span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  <span class="at">kk =</span> <span class="fl">0.20</span>, <span class="at">dg =</span> <span class="fl">0.10</span>, <span class="at">dk =</span> <span class="fl">0.10</span>,</span>
-<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>  <span class="at">dd =</span> <span class="fl">0.10</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>,</span>
-<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">456</span></span>
-<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>)</span>
-<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a></span>
-<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co"># Fit DK model</span></span>
-<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>fit_dk <span class="ot">&lt;-</span> <span class="fu">item_lca_fit</span>(sim_dk<span class="sc">$</span>pre, sim_dk<span class="sc">$</span>post)</span>
-<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a>fit_dk<span class="sc">$</span>params[<span class="st">&quot;gk&quot;</span>, ] <span class="co"># Should be close to 0.15</span></span></code></pre></div>
+<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" tabindex="-1"></a><span class="co"># Simulate DK data with known parameters</span></span>
+<span id="cb55-2"><a href="#cb55-2" tabindex="-1"></a>sim_dk <span class="ot">&lt;-</span> <span class="fu">simulate_lca_dk</span>(</span>
+<span id="cb55-3"><a href="#cb55-3" tabindex="-1"></a>  <span class="at">n =</span> <span class="dv">500</span>,</span>
+<span id="cb55-4"><a href="#cb55-4" tabindex="-1"></a>  <span class="at">n_items =</span> <span class="dv">1</span>,</span>
+<span id="cb55-5"><a href="#cb55-5" tabindex="-1"></a>  <span class="at">gg =</span> <span class="fl">0.25</span>, <span class="at">gk =</span> <span class="fl">0.15</span>, <span class="at">gd =</span> <span class="fl">0.10</span>,</span>
+<span id="cb55-6"><a href="#cb55-6" tabindex="-1"></a>  <span class="at">kk =</span> <span class="fl">0.20</span>, <span class="at">dg =</span> <span class="fl">0.10</span>, <span class="at">dk =</span> <span class="fl">0.10</span>,</span>
+<span id="cb55-7"><a href="#cb55-7" tabindex="-1"></a>  <span class="at">dd =</span> <span class="fl">0.10</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>,</span>
+<span id="cb55-8"><a href="#cb55-8" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">456</span></span>
+<span id="cb55-9"><a href="#cb55-9" tabindex="-1"></a>)</span>
+<span id="cb55-10"><a href="#cb55-10" tabindex="-1"></a></span>
+<span id="cb55-11"><a href="#cb55-11" tabindex="-1"></a><span class="co"># Fit DK model</span></span>
+<span id="cb55-12"><a href="#cb55-12" tabindex="-1"></a>dk_fit <span class="ot">&lt;-</span> <span class="fu">fit_item_lca</span>(sim_dk<span class="sc">$</span>pre, sim_dk<span class="sc">$</span>post)</span>
+<span id="cb55-13"><a href="#cb55-13" tabindex="-1"></a>dk_fit<span class="sc">$</span>params[<span class="st">&quot;gk&quot;</span>, ] <span class="co"># Should be close to 0.15</span></span></code></pre></div>
+<pre><code>## [1] 0.1316666</code></pre>
 </div>
 <div id="comprehensive-parameter-recovery-validation" class="section level5">
 <h5>Comprehensive parameter recovery validation</h5>
 <p>Use <code>validate_recovery()</code> for Monte Carlo studies of
 parameter recovery:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="co"># Run 100 simulations to assess parameter recovery</span></span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">validate_recovery</span>(</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">true_params =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>),</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">n =</span> <span class="dv">500</span>, <span class="co"># Sample size per simulation</span></span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="at">n_items =</span> <span class="dv">2</span>, <span class="co"># Number of items</span></span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>  <span class="at">n_sims =</span> <span class="dv">100</span>, <span class="co"># Number of simulations</span></span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">789</span></span>
-<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>)</span>
-<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a></span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co"># View results</span></span>
-<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="fu">print</span>(results)</span>
-<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co"># Shows: bias, RMSE, standard error, and coverage for each parameter</span></span></code></pre></div>
+<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" tabindex="-1"></a><span class="co"># Run 100 simulations to assess parameter recovery</span></span>
+<span id="cb57-2"><a href="#cb57-2" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">validate_recovery</span>(</span>
+<span id="cb57-3"><a href="#cb57-3" tabindex="-1"></a>  <span class="at">true_params =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>),</span>
+<span id="cb57-4"><a href="#cb57-4" tabindex="-1"></a>  <span class="at">n =</span> <span class="dv">500</span>, <span class="co"># Sample size per simulation</span></span>
+<span id="cb57-5"><a href="#cb57-5" tabindex="-1"></a>  <span class="at">n_items =</span> <span class="dv">2</span>, <span class="co"># Number of items</span></span>
+<span id="cb57-6"><a href="#cb57-6" tabindex="-1"></a>  <span class="at">n_sims =</span> <span class="dv">100</span>, <span class="co"># Number of simulations</span></span>
+<span id="cb57-7"><a href="#cb57-7" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">789</span></span>
+<span id="cb57-8"><a href="#cb57-8" tabindex="-1"></a>)</span>
+<span id="cb57-9"><a href="#cb57-9" tabindex="-1"></a></span>
+<span id="cb57-10"><a href="#cb57-10" tabindex="-1"></a><span class="co"># View results</span></span>
+<span id="cb57-11"><a href="#cb57-11" tabindex="-1"></a><span class="co"># Bias, RMSE, and Monte Carlo SD for each parameter, averaged across items</span></span>
+<span id="cb57-12"><a href="#cb57-12" tabindex="-1"></a><span class="fu">print</span>(results)</span></code></pre></div>
+<pre><code>##   parameter true_value mean_estimate          bias       rmse estimate_sd
+## 1        gg       0.35     0.3507703  0.0007702978 0.02348697  0.02359259
+## 2        gk       0.30     0.2960969 -0.0039031161 0.02904593  0.02892749
+## 3        kk       0.35     0.3531328  0.0031328184 0.02905283  0.02902893
+## 4     gamma       0.25     0.2531744  0.0031744376 0.02595291  0.02588780
+##          mcse
+## 1 0.002359259
+## 2 0.002892749
+## 3 0.002902893
+## 4 0.002588780</code></pre>
 </div>
 </div>
 <div id="statistical-efficiency-sample-size-and-parameter-recovery" class="section level4">
 <h4>Statistical Efficiency: Sample Size and Parameter Recovery</h4>
-<p>Individual-level pre/post response data provides rich information for
-parameter estimation. As sample size increases, the LCA model produces
-more precise estimates with lower bias and better confidence interval
-coverage. This section demonstrates these efficiency gains through
-simulation studies.</p>
-<p>We assess estimation quality using three metrics: -
-<strong>Bias</strong>: Mean estimate minus true value (should approach
-0) - <strong>RMSE</strong>: Root mean squared error (reflects both bias
-and variance) - <strong>Coverage</strong>: Proportion of 95% CIs
-containing the true value (should approach 0.95)</p>
+<p>As sample size increases, the item-level LCA produces more precise
+estimates. This section shows how precision changes with sample size,
+number of items, and the true parameters, using simulation.</p>
+<p>We assess estimation quality using three metrics:</p>
+<ul>
+<li><strong>Bias</strong>: Mean estimate minus true value (should
+approach 0)</li>
+<li><strong>RMSE</strong>: Root mean squared error (reflects both bias
+and variance)</li>
+<li><strong>SD</strong>: Standard deviation of the estimates across
+simulations</li>
+</ul>
 <div id="sample-size-effect" class="section level5">
 <h5>Sample Size Effect</h5>
 <p>The most fundamental efficiency result is that RMSE decreases
 approximately with 1/√n. Here we compare parameter recovery across
 different sample sizes:</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># Compare parameter recovery across sample sizes</span></span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>sample_sizes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">250</span>, <span class="dv">500</span>, <span class="dv">1000</span>)</span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>true_params <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>)</span>
-<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a></span>
-<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>results_by_n <span class="ot">&lt;-</span> <span class="fu">lapply</span>(sample_sizes, <span class="cf">function</span>(n) {</span>
-<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  <span class="fu">validate_recovery</span>(true_params, <span class="at">n =</span> n, <span class="at">n_items =</span> <span class="dv">2</span>, <span class="at">n_sims =</span> <span class="dv">100</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
-<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>})</span>
-<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a></span>
-<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co"># Combine into summary table</span></span>
-<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>efficiency_table <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">seq_along</span>(sample_sizes), <span class="cf">function</span>(i) {</span>
-<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>  r <span class="ot">&lt;-</span> results_by_n[[i]]</span>
-<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
-<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>    <span class="at">n =</span> sample_sizes[i],</span>
-<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a>    <span class="at">parameter =</span> r<span class="sc">$</span>parameter,</span>
-<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a>    <span class="at">bias =</span> <span class="fu">round</span>(r<span class="sc">$</span>bias, <span class="dv">4</span>),</span>
-<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a>    <span class="at">rmse =</span> <span class="fu">round</span>(r<span class="sc">$</span>rmse, <span class="dv">4</span>),</span>
-<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a>    <span class="at">coverage =</span> <span class="fu">round</span>(r<span class="sc">$</span>coverage_95, <span class="dv">2</span>)</span>
-<span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a>  )</span>
-<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a>}))</span>
-<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a></span>
-<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a><span class="co"># Display results for the learning parameter (gk)</span></span>
-<span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a>gk_results <span class="ot">&lt;-</span> efficiency_table[efficiency_table<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gk&quot;</span>, ]</span>
-<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a><span class="fu">print</span>(gk_results)</span></code></pre></div>
-<p>Expected pattern for the learning parameter (gk): - n=100: RMSE
-~0.10-0.12, coverage ~0.85 - n=250: RMSE ~0.06-0.08, coverage ~0.90 -
-n=500: RMSE ~0.04-0.06, coverage ~0.93 - n=1000: RMSE ~0.03-0.04,
-coverage ~0.95</p>
-<p>The ratio of RMSEs between adjacent sample sizes should be
-approximately √2 (e.g., RMSE at n=500 / RMSE at n=1000 ≈ √2), confirming
-the 1/√n efficiency pattern.</p>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" tabindex="-1"></a><span class="co"># Compare parameter recovery across sample sizes</span></span>
+<span id="cb59-2"><a href="#cb59-2" tabindex="-1"></a>sample_sizes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">250</span>, <span class="dv">500</span>, <span class="dv">1000</span>)</span>
+<span id="cb59-3"><a href="#cb59-3" tabindex="-1"></a>true_params <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>)</span>
+<span id="cb59-4"><a href="#cb59-4" tabindex="-1"></a></span>
+<span id="cb59-5"><a href="#cb59-5" tabindex="-1"></a>results_by_n <span class="ot">&lt;-</span> <span class="fu">lapply</span>(sample_sizes, <span class="cf">function</span>(n) {</span>
+<span id="cb59-6"><a href="#cb59-6" tabindex="-1"></a>  <span class="fu">validate_recovery</span>(true_params, <span class="at">n =</span> n, <span class="at">n_items =</span> <span class="dv">2</span>, <span class="at">n_sims =</span> <span class="dv">100</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb59-7"><a href="#cb59-7" tabindex="-1"></a>})</span>
+<span id="cb59-8"><a href="#cb59-8" tabindex="-1"></a></span>
+<span id="cb59-9"><a href="#cb59-9" tabindex="-1"></a><span class="co"># Combine into summary table</span></span>
+<span id="cb59-10"><a href="#cb59-10" tabindex="-1"></a>efficiency_table <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">seq_along</span>(sample_sizes), <span class="cf">function</span>(i) {</span>
+<span id="cb59-11"><a href="#cb59-11" tabindex="-1"></a>  r <span class="ot">&lt;-</span> results_by_n[[i]]</span>
+<span id="cb59-12"><a href="#cb59-12" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb59-13"><a href="#cb59-13" tabindex="-1"></a>    <span class="at">n =</span> sample_sizes[i],</span>
+<span id="cb59-14"><a href="#cb59-14" tabindex="-1"></a>    <span class="at">parameter =</span> r<span class="sc">$</span>parameter,</span>
+<span id="cb59-15"><a href="#cb59-15" tabindex="-1"></a>    <span class="at">bias =</span> <span class="fu">round</span>(r<span class="sc">$</span>bias, <span class="dv">4</span>),</span>
+<span id="cb59-16"><a href="#cb59-16" tabindex="-1"></a>    <span class="at">rmse =</span> <span class="fu">round</span>(r<span class="sc">$</span>rmse, <span class="dv">4</span>),</span>
+<span id="cb59-17"><a href="#cb59-17" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">round</span>(r<span class="sc">$</span>estimate_sd, <span class="dv">4</span>)</span>
+<span id="cb59-18"><a href="#cb59-18" tabindex="-1"></a>  )</span>
+<span id="cb59-19"><a href="#cb59-19" tabindex="-1"></a>}))</span>
+<span id="cb59-20"><a href="#cb59-20" tabindex="-1"></a></span>
+<span id="cb59-21"><a href="#cb59-21" tabindex="-1"></a><span class="co"># Display results for the learning parameter (gk)</span></span>
+<span id="cb59-22"><a href="#cb59-22" tabindex="-1"></a>gk_results <span class="ot">&lt;-</span> efficiency_table[efficiency_table<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gk&quot;</span>, ]</span>
+<span id="cb59-23"><a href="#cb59-23" tabindex="-1"></a><span class="fu">print</span>(gk_results)</span></code></pre></div>
+<pre><code>##       n parameter    bias   rmse     sd
+## 2   100        gk  0.0017 0.0580 0.0583
+## 6   250        gk -0.0038 0.0399 0.0399
+## 10  500        gk -0.0009 0.0261 0.0262
+## 14 1000        gk  0.0021 0.0184 0.0184</code></pre>
+<p>If RMSE falls with 1/√n, doubling the sample size divides it by about
+√2:</p>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" tabindex="-1"></a><span class="fu">round</span>(gk_results<span class="sc">$</span>rmse[gk_results<span class="sc">$</span>n <span class="sc">==</span> <span class="dv">500</span>] <span class="sc">/</span> gk_results<span class="sc">$</span>rmse[gk_results<span class="sc">$</span>n <span class="sc">==</span> <span class="dv">1000</span>], <span class="dv">2</span>)</span></code></pre></div>
+<pre><code>## [1] 1.42</code></pre>
 </div>
 <div id="number-of-items-effect" class="section level5">
 <h5>Number of Items Effect</h5>
-<p>Each item provides independent information about the guessing
-probability (gamma). With more items, gamma is estimated more precisely,
-which indirectly improves estimation of the latent class
-proportions:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="co"># Compare recovery with varying number of items</span></span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>n_items_values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>)</span>
-<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>true_params <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>)</span>
-<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a></span>
-<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>results_by_items <span class="ot">&lt;-</span> <span class="fu">lapply</span>(n_items_values, <span class="cf">function</span>(ni) {</span>
-<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>  <span class="fu">validate_recovery</span>(true_params, <span class="at">n =</span> <span class="dv">500</span>, <span class="at">n_items =</span> ni, <span class="at">n_sims =</span> <span class="dv">50</span>, <span class="at">seed =</span> <span class="dv">456</span>)</span>
-<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>})</span>
-<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a></span>
-<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="co"># Combine results</span></span>
-<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a>items_table <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">seq_along</span>(n_items_values), <span class="cf">function</span>(i) {</span>
-<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a>  r <span class="ot">&lt;-</span> results_by_items[[i]]</span>
-<span id="cb19-12"><a href="#cb19-12" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
-<span id="cb19-13"><a href="#cb19-13" tabindex="-1"></a>    <span class="at">n_items =</span> n_items_values[i],</span>
-<span id="cb19-14"><a href="#cb19-14" tabindex="-1"></a>    <span class="at">parameter =</span> r<span class="sc">$</span>parameter,</span>
-<span id="cb19-15"><a href="#cb19-15" tabindex="-1"></a>    <span class="at">rmse =</span> <span class="fu">round</span>(r<span class="sc">$</span>rmse, <span class="dv">4</span>),</span>
-<span id="cb19-16"><a href="#cb19-16" tabindex="-1"></a>    <span class="at">coverage =</span> <span class="fu">round</span>(r<span class="sc">$</span>coverage_95, <span class="dv">2</span>)</span>
-<span id="cb19-17"><a href="#cb19-17" tabindex="-1"></a>  )</span>
-<span id="cb19-18"><a href="#cb19-18" tabindex="-1"></a>}))</span>
-<span id="cb19-19"><a href="#cb19-19" tabindex="-1"></a></span>
-<span id="cb19-20"><a href="#cb19-20" tabindex="-1"></a><span class="co"># Show gamma results (most affected by number of items)</span></span>
-<span id="cb19-21"><a href="#cb19-21" tabindex="-1"></a>gamma_results <span class="ot">&lt;-</span> items_table[items_table<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gamma&quot;</span>, ]</span>
-<span id="cb19-22"><a href="#cb19-22" tabindex="-1"></a><span class="fu">print</span>(gamma_results)</span></code></pre></div>
-<p>With more items, gamma estimation improves substantially because each
-item provides an independent estimate of the guessing rate. This also
-improves the identifiability of the latent class proportions.</p>
+<p>The item-level model fits each item separately, so adding items does
+not make any one item’s estimates more precise.
+<code>validate_recovery()</code> averages each parameter across items,
+however, and the simulated items share the same true values. The RMSE of
+that average falls as items are added:</p>
+<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" tabindex="-1"></a><span class="co"># Compare recovery with varying number of items</span></span>
+<span id="cb63-2"><a href="#cb63-2" tabindex="-1"></a>n_items_values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>)</span>
+<span id="cb63-3"><a href="#cb63-3" tabindex="-1"></a>true_params <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>)</span>
+<span id="cb63-4"><a href="#cb63-4" tabindex="-1"></a></span>
+<span id="cb63-5"><a href="#cb63-5" tabindex="-1"></a>results_by_items <span class="ot">&lt;-</span> <span class="fu">lapply</span>(n_items_values, <span class="cf">function</span>(ni) {</span>
+<span id="cb63-6"><a href="#cb63-6" tabindex="-1"></a>  <span class="fu">validate_recovery</span>(true_params, <span class="at">n =</span> <span class="dv">500</span>, <span class="at">n_items =</span> ni, <span class="at">n_sims =</span> <span class="dv">50</span>, <span class="at">seed =</span> <span class="dv">456</span>)</span>
+<span id="cb63-7"><a href="#cb63-7" tabindex="-1"></a>})</span>
+<span id="cb63-8"><a href="#cb63-8" tabindex="-1"></a></span>
+<span id="cb63-9"><a href="#cb63-9" tabindex="-1"></a><span class="co"># Combine results</span></span>
+<span id="cb63-10"><a href="#cb63-10" tabindex="-1"></a>items_table <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">seq_along</span>(n_items_values), <span class="cf">function</span>(i) {</span>
+<span id="cb63-11"><a href="#cb63-11" tabindex="-1"></a>  r <span class="ot">&lt;-</span> results_by_items[[i]]</span>
+<span id="cb63-12"><a href="#cb63-12" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb63-13"><a href="#cb63-13" tabindex="-1"></a>    <span class="at">n_items =</span> n_items_values[i],</span>
+<span id="cb63-14"><a href="#cb63-14" tabindex="-1"></a>    <span class="at">parameter =</span> r<span class="sc">$</span>parameter,</span>
+<span id="cb63-15"><a href="#cb63-15" tabindex="-1"></a>    <span class="at">rmse =</span> <span class="fu">round</span>(r<span class="sc">$</span>rmse, <span class="dv">4</span>),</span>
+<span id="cb63-16"><a href="#cb63-16" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">round</span>(r<span class="sc">$</span>estimate_sd, <span class="dv">4</span>)</span>
+<span id="cb63-17"><a href="#cb63-17" tabindex="-1"></a>  )</span>
+<span id="cb63-18"><a href="#cb63-18" tabindex="-1"></a>}))</span>
+<span id="cb63-19"><a href="#cb63-19" tabindex="-1"></a></span>
+<span id="cb63-20"><a href="#cb63-20" tabindex="-1"></a><span class="co"># Show gamma results (most affected by number of items)</span></span>
+<span id="cb63-21"><a href="#cb63-21" tabindex="-1"></a>gamma_results <span class="ot">&lt;-</span> items_table[items_table<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gamma&quot;</span>, ]</span>
+<span id="cb63-22"><a href="#cb63-22" tabindex="-1"></a><span class="fu">print</span>(gamma_results)</span></code></pre></div>
+<pre><code>##    n_items parameter   rmse     sd
+## 4        1     gamma 0.0393 0.0393
+## 8        2     gamma 0.0302 0.0304
+## 12       5     gamma 0.0171 0.0173
+## 16      10     gamma 0.0108 0.0109</code></pre>
+<p>This gain comes from averaging across items. It says how well the
+model recovers an across-item average, not how well it estimates any
+single item.</p>
 </div>
 <div id="parameter-scenarios" class="section level5">
 <h5>Parameter Scenarios</h5>
 <p>Recovery performance varies with the true parameter configuration.
 Some scenarios are inherently harder to estimate:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># Test different true parameter configurations</span></span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="at">balanced =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>),</span>
-<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="at">high_learning =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.20</span>, <span class="at">gk =</span> <span class="fl">0.50</span>, <span class="at">kk =</span> <span class="fl">0.30</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>),</span>
-<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="at">low_learning =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.50</span>, <span class="at">gk =</span> <span class="fl">0.10</span>, <span class="at">kk =</span> <span class="fl">0.40</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>),</span>
-<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>  <span class="at">high_guessing =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.40</span>)</span>
-<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>)</span>
-<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a></span>
-<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>scenario_results <span class="ot">&lt;-</span> <span class="fu">lapply</span>(scenarios, <span class="cf">function</span>(params) {</span>
-<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>  <span class="fu">validate_recovery</span>(params, <span class="at">n =</span> <span class="dv">500</span>, <span class="at">n_items =</span> <span class="dv">2</span>, <span class="at">n_sims =</span> <span class="dv">50</span>, <span class="at">seed =</span> <span class="dv">789</span>)</span>
-<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a>})</span>
-<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a></span>
-<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a><span class="co"># Compare learning (gk) recovery across scenarios</span></span>
-<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a>gk_comparison <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a>  <span class="at">scenario =</span> <span class="fu">names</span>(scenarios),</span>
-<span id="cb20-16"><a href="#cb20-16" tabindex="-1"></a>  <span class="at">true_gk =</span> <span class="fu">sapply</span>(scenarios, <span class="cf">function</span>(p) p[<span class="st">&quot;gk&quot;</span>]),</span>
-<span id="cb20-17"><a href="#cb20-17" tabindex="-1"></a>  <span class="at">bias =</span> <span class="fu">sapply</span>(scenario_results, <span class="cf">function</span>(r) <span class="fu">round</span>(r<span class="sc">$</span>bias[r<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gk&quot;</span>], <span class="dv">4</span>)),</span>
-<span id="cb20-18"><a href="#cb20-18" tabindex="-1"></a>  <span class="at">rmse =</span> <span class="fu">sapply</span>(scenario_results, <span class="cf">function</span>(r) <span class="fu">round</span>(r<span class="sc">$</span>rmse[r<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gk&quot;</span>], <span class="dv">4</span>)),</span>
-<span id="cb20-19"><a href="#cb20-19" tabindex="-1"></a>  <span class="at">coverage =</span> <span class="fu">sapply</span>(scenario_results, <span class="cf">function</span>(r) <span class="fu">round</span>(r<span class="sc">$</span>coverage_95[r<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gk&quot;</span>], <span class="dv">2</span>))</span>
-<span id="cb20-20"><a href="#cb20-20" tabindex="-1"></a>)</span>
-<span id="cb20-21"><a href="#cb20-21" tabindex="-1"></a><span class="fu">print</span>(gk_comparison)</span></code></pre></div>
+<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" tabindex="-1"></a><span class="co"># Test different true parameter configurations</span></span>
+<span id="cb65-2"><a href="#cb65-2" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb65-3"><a href="#cb65-3" tabindex="-1"></a>  <span class="at">balanced =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>),</span>
+<span id="cb65-4"><a href="#cb65-4" tabindex="-1"></a>  <span class="at">high_learning =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.20</span>, <span class="at">gk =</span> <span class="fl">0.50</span>, <span class="at">kk =</span> <span class="fl">0.30</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>),</span>
+<span id="cb65-5"><a href="#cb65-5" tabindex="-1"></a>  <span class="at">low_learning =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.50</span>, <span class="at">gk =</span> <span class="fl">0.10</span>, <span class="at">kk =</span> <span class="fl">0.40</span>, <span class="at">gamma =</span> <span class="fl">0.25</span>),</span>
+<span id="cb65-6"><a href="#cb65-6" tabindex="-1"></a>  <span class="at">high_guessing =</span> <span class="fu">c</span>(<span class="at">gg =</span> <span class="fl">0.35</span>, <span class="at">gk =</span> <span class="fl">0.30</span>, <span class="at">kk =</span> <span class="fl">0.35</span>, <span class="at">gamma =</span> <span class="fl">0.40</span>)</span>
+<span id="cb65-7"><a href="#cb65-7" tabindex="-1"></a>)</span>
+<span id="cb65-8"><a href="#cb65-8" tabindex="-1"></a></span>
+<span id="cb65-9"><a href="#cb65-9" tabindex="-1"></a>scenario_results <span class="ot">&lt;-</span> <span class="fu">lapply</span>(scenarios, <span class="cf">function</span>(params) {</span>
+<span id="cb65-10"><a href="#cb65-10" tabindex="-1"></a>  <span class="fu">validate_recovery</span>(params, <span class="at">n =</span> <span class="dv">500</span>, <span class="at">n_items =</span> <span class="dv">2</span>, <span class="at">n_sims =</span> <span class="dv">50</span>, <span class="at">seed =</span> <span class="dv">789</span>)</span>
+<span id="cb65-11"><a href="#cb65-11" tabindex="-1"></a>})</span>
+<span id="cb65-12"><a href="#cb65-12" tabindex="-1"></a></span>
+<span id="cb65-13"><a href="#cb65-13" tabindex="-1"></a><span class="co"># Compare learning (gk) recovery across scenarios</span></span>
+<span id="cb65-14"><a href="#cb65-14" tabindex="-1"></a>gk_comparison <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb65-15"><a href="#cb65-15" tabindex="-1"></a>  <span class="at">scenario =</span> <span class="fu">names</span>(scenarios),</span>
+<span id="cb65-16"><a href="#cb65-16" tabindex="-1"></a>  <span class="at">true_gk =</span> <span class="fu">sapply</span>(scenarios, <span class="cf">function</span>(p) p[<span class="st">&quot;gk&quot;</span>]),</span>
+<span id="cb65-17"><a href="#cb65-17" tabindex="-1"></a>  <span class="at">bias =</span> <span class="fu">sapply</span>(scenario_results, <span class="cf">function</span>(r) <span class="fu">round</span>(r<span class="sc">$</span>bias[r<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gk&quot;</span>], <span class="dv">4</span>)),</span>
+<span id="cb65-18"><a href="#cb65-18" tabindex="-1"></a>  <span class="at">rmse =</span> <span class="fu">sapply</span>(scenario_results, <span class="cf">function</span>(r) <span class="fu">round</span>(r<span class="sc">$</span>rmse[r<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gk&quot;</span>], <span class="dv">4</span>)),</span>
+<span id="cb65-19"><a href="#cb65-19" tabindex="-1"></a>  <span class="at">sd =</span> <span class="fu">sapply</span>(scenario_results, <span class="cf">function</span>(r) <span class="fu">round</span>(r<span class="sc">$</span>estimate_sd[r<span class="sc">$</span>parameter <span class="sc">==</span> <span class="st">&quot;gk&quot;</span>], <span class="dv">4</span>))</span>
+<span id="cb65-20"><a href="#cb65-20" tabindex="-1"></a>)</span>
+<span id="cb65-21"><a href="#cb65-21" tabindex="-1"></a><span class="fu">print</span>(gk_comparison)</span></code></pre></div>
+<pre><code>##                       scenario true_gk    bias   rmse     sd
+## balanced.gk           balanced     0.3 -0.0019 0.0293 0.0296
+## high_learning.gk high_learning     0.5 -0.0028 0.0317 0.0319
+## low_learning.gk   low_learning     0.1 -0.0003 0.0221 0.0223
+## high_guessing.gk high_guessing     0.3  0.0005 0.0369 0.0373</code></pre>
 </div>
-<div id="why-individual-level-data-provides-efficiency-gains" class="section level5">
-<h5>Why Individual-Level Data Provides Efficiency Gains</h5>
-<p>The key advantage of individual-level data is that it preserves
-<strong>inter-item correlation</strong> within individuals. When we
-observe the same person’s responses across multiple items, we can
-exploit the correlation structure:</p>
+<div id="when-individual-level-data-adds-information" class="section level5">
+<h5>When Individual-Level Data Adds Information</h5>
+<p>The item-level model above uses only each item’s transition counts,
+so it ignores which responses came from the same person.
+<code>fit_person_lca()</code> uses that information. It assumes each
+person follows one <code>gg</code>, <code>gk</code>, or <code>kk</code>
+trajectory across all items, which makes a person’s responses correlated
+across items:</p>
 <ul>
-<li>Individuals in the “know-know” (kk) class tend to answer multiple
-items correctly</li>
-<li>Individuals in the “guess-guess” (gg) class show inconsistent
-patterns across items</li>
-<li>This correlation provides information beyond what aggregated
-transition matrices capture</li>
+<li>People in the know-know (<code>kk</code>) class answer every item
+correctly</li>
+<li>People in the guess-guess (<code>gg</code>) class answer correctly
+only as often as their guesses succeed</li>
+<li>A person who is correct on items 1, 2, and 3 is therefore more
+likely to be in <code>kk</code> than a lucky guesser</li>
 </ul>
-<p>With aggregated data, we only observe cell counts (e.g., how many
-people went from correct to correct). With individual data, we observe
-that the <em>same</em> person answered correctly on items 1, 2, and
-3—information that helps distinguish true knowledge from lucky
-guessing.</p>
+<p>Aggregated transition counts cannot see this pattern. Individual
+responses can, provided the one-trajectory-per-person assumption
+holds.</p>
 </div>
 </div>
 </div>

@@ -5,26 +5,27 @@
 \title{Person Level Adjustment}
 \usage{
 lca_adj(
-  pre = NULL,
-  pst = NULL,
+  pre_test = NULL,
+  post_test = NULL,
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 )
 }
 \arguments{
-\item{pre}{pre data frame}
+\item{pre_test}{Pre-test data frame.}
 
-\item{pst}{pst data frame}
+\item{post_test}{Post-test data frame with the same item names as `pre_test`,
+in any order. Results follow pre-test order.}
 
 \item{na_as}{Classification of NA responses: `"dk"` (the default) treats
 them as observed don't know responses; `"missing"` treats them as
 structural missingness.}
 
 \item{missing_action}{How to handle structural missingness: `"omit"`
-excludes it and `"error"` rejects it.}
+sets both scores to missing for each incomplete item pair and `"error"` rejects it.}
 }
 \value{
-list of pre and post adjusted responses
+Numeric matrices `pre` and `pst` of adjusted responses in a list.
 }
 \description{
 Adjusts observed 1s based on item level parameters of the LCA
@@ -32,8 +33,16 @@ Adjusts observed 1s based on item level parameters of the LCA
   responses as true confessions on ignorance.
 By default, NAs are treated as acknowledgments of ignorance.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
-pre_test_var <- data.frame(pre = c(1, 0, 0, 1, "d", "d", 0, 1, NA))
-pst_test_var <- data.frame(pst = c(1, NA, 1, "d", 1, 0, 1, 1, "d"))
-lca_adj(pre_test_var, pst_test_var)
+pre_test <- data.frame(item = c(1, 0, 0, 1, "d", "d", 0, 1, NA))
+post_test <- data.frame(item = c(1, NA, 1, "d", 1, 0, 1, 1, "d"))
+lca_adj(pre_test, post_test)
 }

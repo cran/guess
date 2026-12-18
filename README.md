@@ -1,4 +1,4 @@
-# guess
+# guess: how much learning was lucky guessing?
 
 Estimate learning from paired pre-test and post-test knowledge responses while
 accounting for lucky guesses and explicit "don't know" responses.
@@ -14,11 +14,10 @@ before interpreting its output.
 
 | Function | Estimand | Main assumption |
 |---|---|---|
-| `item_lca_fit()` | Proportion who learned each item | Each item has its own latent transition distribution |
-| `person_item_lca_fit()` | Shared person-level trajectory and posterior probability of learning | A person has one `gg`, `gk`, or `kk` trajectory across all items |
-| `lca_difficulty()` | Item-wise LCA with guessing expressed through a difficulty link | This is a reparameterized LCA, not an IRT model |
+| `fit_item_lca()` | Proportion who learned each item | Each item has its own latent transition distribution |
+| `fit_person_lca()` | Shared person-level trajectory and posterior probability of learning | A person has one `gg`, `gk`, or `kk` trajectory across all items |
 | `stnd_cor()` | Corrected pre, post, and gain scores | The guessing probability is supplied by the user |
-| `group_adj()` | Guessing-adjusted group estimates | Guessing probabilities are supplied by group and item |
+| `group_adj()` | Guessing-adjusted group estimates | Guessing probabilities are supplied for each item |
 
 `estimate_logit_score()`, `cross_sectional_learning()`, and
 `cross_sectional_learning_score()` are descriptive score baselines. They do
@@ -34,11 +33,48 @@ install.packages("guess")
 devtools::install_github("finite-sample/guess")
 ```
 
+## Upgrading from CRAN 0.7.0
+
+| Previous call or result | Use now |
+|---|---|
+| `item_lca_fit()` | `fit_item_lca()` |
+| `person_item_lca_fit()` | `fit_person_lca()` |
+| `transmat()`, `multi_transmat()` | `count_transitions()`, `count_item_transitions()` |
+| `cv_individuals()` | `cv_individual_lca()` |
+| `group_adj(pre, pst, gamma = .25)$learn` | `group_adj(pre, pst, guessing_probability = .25)$mean_learning` |
+
+Supply matching respondent IDs as row names in the same order. Automatic
+row numbers cannot detect a shuffle. See [NEWS](NEWS.md) for changes to
+scores and other arguments.
+
+### Choosing a cross-sectional score
+
+A change from three correct answers to four on a four-question test illustrates
+how the method affects short tests.
+
+```r
+before <- data.frame(a = 1, b = 1, c = 1, d = 0)
+after <- data.frame(a = 1, b = 1, c = 1, d = 1)
+cross_sectional_learning_score(before, after, method = "clip")       # 0.9997
+cross_sectional_learning_score(before, after, method = "empirical")  # 0.7941
+```
+
+The default, `"clip"`, preserves CRAN 0.7.0 scoring by limiting proportions
+to 0.0001 through 0.9999. The empirical method adds half a correct and half
+an incorrect response at each wave. Its effect diminishes as the number of
+questions grows. Both methods give 0.5 for no change. Neither score estimates
+the probability of learning.
+
 ## Data Contract
 
 Pass matching data frames with one row per person and one column per item.
-Pre-test and post-test columns must have the same unique names. Valid response
-codes are:
+Pre-test and post-test columns must have the same unique names. The package
+matches items by name and returns adjustments in pre-test order. For
+`group_adj()` and `stnd_cor()`, use one unnamed probability for all items,
+a vector in pre-test order, or a named vector such as `c(B = .25, A = .5)`
+to specify probabilities in any order.
+
+Valid response codes are:
 
 | Code | Meaning |
 |---|---|
@@ -53,9 +89,9 @@ pre/post pairs are then omitted by default. Set `missing_action = "error"` to
 reject them instead.
 
 ```r
-fit <- item_lca_fit(pre_test, post_test, na_as = "missing")
+fit <- fit_item_lca(pre_test, post_test, na_as = "missing")
 
-fit <- item_lca_fit(
+fit <- fit_item_lca(
   pre_test,
   post_test,
   na_as = "missing",
@@ -68,7 +104,7 @@ setting. Structural missingness is not treated as a latent response class.
 
 ## Item-Level Learning
 
-`item_lca_fit()` is the direct entry point for the model in Cor and Sood
+`fit_item_lca()` is the direct entry point for the model in Cor and Sood
 (2016). It fits every item separately from its paired response transitions.
 
 ```r
@@ -84,7 +120,7 @@ item_sim <- simulate_lca(
   seed = 123
 )
 
-item_fit <- item_lca_fit(item_sim$pre, item_sim$post)
+item_fit <- fit_item_lca(item_sim$pre, item_sim$post)
 item_fit$learning
 item_fit$params
 ```
@@ -98,17 +134,17 @@ For binary responses, the parameter rows are:
 | `kk` | Know at both waves |
 | `gamma` | Probability of a correct response while guessing |
 
-`multi_transmat()` and `lca_cor()` expose the same workflow in two steps when
-you already work with transition counts.
+`count_item_transitions()` and `fit_item_lca_counts()` expose the same workflow
+in two steps when you already work with transition counts.
 
 ```r
-transitions <- multi_transmat(item_sim$pre, item_sim$post)
-count_fit <- lca_cor(transitions)
+transitions <- count_item_transitions(item_sim$pre, item_sim$post)
+count_fit <- fit_item_lca_counts(transitions)
 ```
 
 ## Person-Level Learning
 
-`person_item_lca_fit()` jointly uses all repeated items. It estimates shared
+`fit_person_lca()` jointly uses all repeated items. It estimates shared
 class proportions, item-specific guessing rates, and one posterior trajectory
 for each person.
 
@@ -124,7 +160,7 @@ person_sim <- simulate_lca(
   return_classes = TRUE
 )
 
-person_fit <- person_item_lca_fit(person_sim$pre, person_sim$post)
+person_fit <- fit_person_lca(person_sim$pre, person_sim$post)
 person_fit$class_priors
 person_fit$gamma
 
@@ -134,7 +170,7 @@ p_learned <- posterior_learned(person_fit)
 
 This model is useful only when one common trajectory across items is
 substantively defensible. It does not allow the same person to know one item,
-learn another, and remain ignorant on a third. Use `item_lca_fit()` when the
+learn another, and remain ignorant on a third. Use `fit_item_lca()` when the
 item-specific learning proportions are the target.
 
 The person model currently supports binary responses but not the explicit DK
@@ -162,7 +198,7 @@ dk_sim <- simulate_lca_dk(
   seed = 789
 )
 
-dk_fit <- item_lca_fit(dk_sim$pre, dk_sim$post)
+dk_fit <- fit_item_lca(dk_sim$pre, dk_sim$post)
 dk_fit$learning
 dk_fit$params
 ```
@@ -188,28 +224,23 @@ content can be forgotten.
 
 ## Diagnostics
 
-The binary item model is saturated, so it has no residual degrees of freedom
-for a goodness-of-fit test. The DK model has one over-identifying restriction,
-and `fit_model()` reports its Pearson test.
+The binary item model has no residual degrees of freedom for the usual
+Pearson test. Its no-forgetting constraint can still prevent an exact fit.
+For DK items, `assess_item_lca_fit()` reports a one-degree-of-freedom
+diagnostic when both comparison groups are observed. The usual p-value
+can be misleading when a fitted class proportion is on the boundary.
 
 ```r
-fit_stats <- fit_model(
-  dk_sim$pre,
-  dk_sim$post,
-  g = dk_fit$params["gamma", ],
-  est_param = dk_fit$params[-nrow(dk_fit$params), ],
-  force9 = TRUE
-)
+fit_stats <- assess_item_lca_fit(dk_fit, dk_sim$pre, dk_sim$post)
 ```
 
 Use held-out likelihood and perplexity to compare predictive performance.
 
 ```r
-transitions <- multi_transmat(item_sim$pre, item_sim$post)
-perplexity_items(item_fit, transitions)
-perplexity_individuals(item_fit, item_sim$pre, item_sim$post)
-cv_items(transitions, k = 4, seed = 321)
-cv_individuals(item_sim$pre, item_sim$post, k = 5, seed = 321)
+transitions <- count_item_transitions(item_sim$pre, item_sim$post)
+score_item_lca(item_fit, transitions)$perplexity
+score_individual_lca(item_fit, item_sim$pre, item_sim$post)$perplexity
+cv_individual_lca(item_sim$pre, item_sim$post, k = 5, seed = 321)
 ```
 
 Validate recovery under sample sizes, item counts, class proportions, and
@@ -228,12 +259,7 @@ recovery
 
 ## Longitudinal IRT
 
-The package does not yet fit a longitudinal IRT model. The planned model will
-estimate a population ability gain directly, constrain latent mastery to be
-nondecreasing over the study interval, and retain item-specific guessing. It
-will be exported separately only after simulation establishes identification,
-parameter recovery, interval coverage, and agreement with standard
-longitudinal IRT fits in compatible limiting cases.
+This package does not fit a longitudinal IRT model.
 
 ## Documentation
 
@@ -245,7 +271,7 @@ vignette("model_validation", package = "guess")
 ## Reference
 
 Cor, K., and G. Sood. 2016. ["Guessing and Forgetting: A Latent Class Model for
-Measuring Learning."](https://gsood.com/research/papers/guess.pdf) *Political
+Measuring Learning."](https://doi.org/10.1093/pan/mpw010) *Political
 Analysis* 24(2): 226-242.
 
 ## License

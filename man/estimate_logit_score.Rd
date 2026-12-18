@@ -7,7 +7,8 @@
 estimate_logit_score(
   responses,
   na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
+  missing_action = c("omit", "error"),
+  method = c("clip", "empirical")
 )
 }
 \arguments{
@@ -16,21 +17,31 @@ estimate_logit_score(
 \item{na_as}{classification of NA responses}
 
 \item{missing_action}{structural missingness handling}
+
+\item{method}{`"clip"` (default) limits the proportion correct to
+[0.0001, 0.9999] before taking log odds, as in CRAN 0.7.0.
+`"empirical"` adds half a correct and half an incorrect answer,
+using (correct + 0.5) / (observed + 1), as in GitHub 0.8.0.}
 }
 \value{
 numeric vector of logit scores (length = n individuals)
 }
 \description{
-Computes the logit of each person's proportion correct. This is a descriptive
-score, not a fitted item-response model.
+Converts each person's proportion correct to log odds.
+This is a descriptive score, not a fitted item-response model.
 }
 \details{
 Observed d/DK responses are scored as incorrect in this binary
   correctness baseline. They remain a distinct response category in the LCA
-  functions.
+  functions. The empirical-logit correction is from Cox and Snell (1989,
+  Section 2.1.6); respondents with no observed responses receive `NA`.
 }
 \examples{
 sim <- simulate_lca(n = 100, seed = 123)
 score_pre <- estimate_logit_score(sim$pre)
 score_post <- estimate_logit_score(sim$post)
+}
+\references{
+Cox, D. R., and Snell, E. J. (1989). *Analysis of Binary Data* (2nd ed.).
+Chapman and Hall.
 }

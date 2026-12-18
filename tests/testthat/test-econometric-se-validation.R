@@ -1,8 +1,5 @@
 test_that("bootstrap SEs are consistent with Monte Carlo SEs", {
-  skip_if(
-    Sys.getenv("GUESS_FULL_TESTS") != "true",
-    "Extended tests require GUESS_FULL_TESTS=true"
-  )
+  skip_on_cran()
 
   set.seed(99999)
 
@@ -24,8 +21,8 @@ test_that("bootstrap SEs are consistent with Monte Carlo SEs", {
       c(true_gg, true_gk, true_kk),
       true_gamma
     )
-    trans <- multi_transmat(data$pre, data$post)
-    result <- lca_cor(trans)
+    trans <- count_item_transitions(data$pre, data$post)
+    result <- fit_item_lca_counts(trans)
     mc_estimates[sim, ] <- result$params[, 1]
   }
   mc_se <- apply(mc_estimates, 2, sd)
@@ -36,7 +33,7 @@ test_that("bootstrap SEs are consistent with Monte Carlo SEs", {
     true_gamma
   )
   bootstrap_result <- lca_se(data$pre, data$post, n_resamples = n_bootstrap, seed = 123)
-  bootstrap_se <- bootstrap_result$se_params[, 1]
+  bootstrap_se <- bootstrap_result$parameter_standard_error[, 1]
 
   for (i in seq_len(4)) {
     if (mc_se[i] > 0.01) {
@@ -50,10 +47,7 @@ test_that("bootstrap SEs are consistent with Monte Carlo SEs", {
 })
 
 test_that("95% confidence intervals achieve reasonable coverage", {
-  skip_if(
-    Sys.getenv("GUESS_FULL_TESTS") != "true",
-    "Extended tests require GUESS_FULL_TESTS=true"
-  )
+  skip_on_cran()
 
   set.seed(77777)
 
@@ -67,12 +61,12 @@ test_that("95% confidence intervals achieve reasonable coverage", {
   for (sim in seq_len(n_sims)) {
     data <- simulate_prepost_data(n_obs, c(0.4, true_gk, 0.35), 0.25)
 
-    trans <- multi_transmat(data$pre, data$post)
-    result <- lca_cor(trans)
+    trans <- count_item_transitions(data$pre, data$post)
+    result <- fit_item_lca_counts(trans)
     point_est <- result$params["gk", 1]
 
     se_result <- lca_se(data$pre, data$post, n_resamples = n_bootstrap, seed = sim)
-    se <- se_result$se_params["gk", 1]
+    se <- se_result$parameter_standard_error["gk", 1]
 
     ci_lower <- point_est - 1.96 * se
     ci_upper <- point_est + 1.96 * se
@@ -82,11 +76,23 @@ test_that("95% confidence intervals achieve reasonable coverage", {
     }
   }
 
-  coverage_rate <- coverage_count / n_sims
-
-  expect_true(
-    coverage_rate >= 0.80 && coverage_rate <= 0.99,
-    info = paste("Coverage rate:", coverage_rate)
+  # The band comes from the replicate count, not from a chosen pair of numbers.
+  # It used to be `coverage_rate >= 0.80 && coverage_rate <= 0.99`: the Monte
+  # Carlo standard error here is about 0.022, so 0.80 sits seven standard errors
+  # below nominal, and a procedure covering 82% of the time passed.
+  #
+  # Measured: 0.93 over 100 replicates, and 0.935 over 400 (MC SE 0.012), which
+  # is 1.2 standard errors below the nominal 0.95 -- low, as a bootstrap Wald
+  # interval tends to be in finite samples, but statistically consistent with it.
+  #
+  # Two limits of 100 replicates, stated rather than left implicit. The 3-sigma
+  # upper bound clips at 1.0, so **over-coverage is not detectable here**: an
+  # interval so wide it always covers would pass. And the lower bound is 0.885,
+  # so only a large drop is caught. Four hundred replicates give [0.917, 0.983]
+  # and catch both, but cost 249 seconds against about 31 for this whole file.
+  expect_rate_within_band(
+    coverage_count, n_sims, 0.95,
+    "bootstrap Wald interval for gk"
   )
 })
 
@@ -101,7 +107,7 @@ test_that("bootstrap SE decreases with sample size", {
 
     data <- simulate_prepost_data(n_obs, c(0.4, 0.25, 0.35), 0.25)
     se_result <- lca_se(data$pre, data$post, n_resamples = 30, seed = 42)
-    se_values[j] <- se_result$se_params["gk", 1]
+    se_values[j] <- se_result$parameter_standard_error["gk", 1]
   }
 
   expect_lt(se_values[2], se_values[1])
@@ -116,7 +122,7 @@ test_that("learning SE is reasonable", {
   data <- simulate_with_learning(n_obs, learning_frac = 0.20, gamma = 0.25)
 
   se_result <- lca_se(data$pre, data$post, n_resamples = n_bootstrap, seed = 123)
-  learning_se <- se_result$se_effects[1, 1]
+  learning_se <- se_result$learning_standard_error[1, 1]
 
   expect_true(learning_se > 0)
   expect_true(learning_se < 0.5)

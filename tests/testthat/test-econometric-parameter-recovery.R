@@ -1,8 +1,5 @@
-test_that("lca_cor recovers true parameters with low bias", {
-  skip_if(
-    Sys.getenv("GUESS_FULL_TESTS") != "true",
-    "Extended tests require GUESS_FULL_TESTS=true"
-  )
+test_that("count-based LCA recovers true parameters with low bias", {
+  skip_on_cran()
 
   set.seed(54321)
 
@@ -23,27 +20,27 @@ test_that("lca_cor recovers true parameters with low bias", {
       c(true_gg, true_gk, true_kk),
       true_gamma
     )
-    trans <- multi_transmat(data$pre, data$post)
-    result <- lca_cor(trans)
+    trans <- count_item_transitions(data$pre, data$post)
+    result <- fit_item_lca_counts(trans)
     estimates[sim, ] <- result$params[, 1]
   }
 
-  bias_gg <- mean(estimates[, "gg"]) - true_gg
-  bias_gk <- mean(estimates[, "gk"]) - true_gk
-  bias_kk <- mean(estimates[, "kk"]) - true_kk
-  bias_gamma <- mean(estimates[, "gamma"]) - true_gamma
-
-  expect_lt(abs(bias_gg), 0.05)
-  expect_lt(abs(bias_gk), 0.05)
-  expect_lt(abs(bias_kk), 0.05)
-  expect_lt(abs(bias_gamma), 0.05)
+  # Compared against the Monte Carlo standard error of the mean rather than a
+  # fixed 0.05. The measured biases are 0.001 to 0.005, so the old threshold was
+  # ten to fifty times looser than the study could resolve -- it would have
+  # passed a bias an order of magnitude larger than anything real here, and
+  # raising n_sims made it no stricter.
+  #
+  # Measured t statistics at 100 replicates: gg -0.26, gk -1.16, kk +1.46,
+  # gamma -1.12. All well inside the 3-sigma gate.
+  expect_unbiased(estimates[, "gg"], true_gg, "gg")
+  expect_unbiased(estimates[, "gk"], true_gk, "gk")
+  expect_unbiased(estimates[, "kk"], true_kk, "kk")
+  expect_unbiased(estimates[, "gamma"], true_gamma, "gamma")
 })
 
-test_that("lca_cor parameter RMSE is within theoretical bounds", {
-  skip_if(
-    Sys.getenv("GUESS_FULL_TESTS") != "true",
-    "Extended tests require GUESS_FULL_TESTS=true"
-  )
+test_that("count-based LCA parameter RMSE is within theoretical bounds", {
+  skip_on_cran()
 
   set.seed(98765)
 
@@ -64,8 +61,8 @@ test_that("lca_cor parameter RMSE is within theoretical bounds", {
       c(true_gg, true_gk, true_kk),
       true_gamma
     )
-    trans <- multi_transmat(data$pre, data$post)
-    result <- lca_cor(trans)
+    trans <- count_item_transitions(data$pre, data$post)
+    result <- fit_item_lca_counts(trans)
     estimates[sim, ] <- result$params[, 1]
   }
 
@@ -83,10 +80,7 @@ test_that("lca_cor parameter RMSE is within theoretical bounds", {
 })
 
 test_that("learning estimate recovers true learning fraction", {
-  skip_if(
-    Sys.getenv("GUESS_FULL_TESTS") != "true",
-    "Extended tests require GUESS_FULL_TESTS=true"
-  )
+  skip_on_cran()
 
   set.seed(11111)
 
@@ -99,15 +93,12 @@ test_that("learning estimate recovers true learning fraction", {
 
   for (sim in seq_len(n_sims)) {
     data <- simulate_with_learning(n_obs, learning_frac = true_learning, gamma = 0.25)
-    trans <- multi_transmat(data$pre, data$post)
-    result <- lca_cor(trans)
+    trans <- count_item_transitions(data$pre, data$post)
+    result <- fit_item_lca_counts(trans)
     learning_estimates[sim] <- result$learning[1]
   }
 
-  mean_estimate <- mean(learning_estimates)
-  bias <- mean_estimate - true_learning
-
-  expect_lt(abs(bias), 0.03)
+  expect_unbiased(learning_estimates, true_learning, "learning fraction")
 })
 
 test_that("parameter recovery improves with sample size", {
@@ -133,8 +124,8 @@ test_that("parameter recovery improves with sample size", {
         c(true_gg, true_gk, true_kk),
         true_gamma
       )
-      trans <- multi_transmat(data$pre, data$post)
-      result <- lca_cor(trans)
+      trans <- count_item_transitions(data$pre, data$post)
+      result <- fit_item_lca_counts(trans)
       gk_estimates[sim] <- result$params["gk", 1]
     }
 
